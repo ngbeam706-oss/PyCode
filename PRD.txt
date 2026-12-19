@@ -1,0 +1,1655 @@
+# **Complete Product Requirements Document (PRD) — PythonLab**
+
+
+
+Frontend-only product
+
+No backend
+
+Static coding challenges
+
+
+
+**Product tagline:** Learn. Code. Debug. Master.
+
+## **1. Product overview**
+
+PythonLab is a browser-based Python learning and development platform designed for beginners, students, and developers who want to learn Python, practise coding, solve programming problems, debug errors, and track their learning progress in one place.
+
+The entire application will run on the frontend. It will not require a custom backend, database server, authentication server, or API server.
+
+The platform will use:
+
+- React + Vite + JavaScript (JSX) for the application.
+- Monaco Editor for writing Python code.
+- Pyodide for executing Python inside the browser.
+- Web Workers to run Python separately from the main UI thread.
+- Static JSON/JavaScript data for lessons, exercises, and coding challenges.
+- IndexedDB and LocalStorage for saving user data locally.
+- Netlify for hosting and deployment.
+
+**Important product decision:** All coding questions, test cases, expected answers, lesson content, hints, and solutions will be static files included in the frontend build. The application will evaluate submissions locally in the browser. There will be no server-side judge or backend submission API.
+
+This means the platform can provide a complete practice experience, but it cannot guarantee hidden test cases because users can inspect frontend files and browser execution.
+
+## **2. Product goals**
+
+1. Teach Python from beginner to advanced level.
+2. Provide a real Python coding environment inside the browser.
+3. Allow users to practise coding without installing Python.
+4. Provide static coding challenges with automated local evaluation.
+5. Help users understand and fix Python errors.
+6. Save lessons, programs, submissions, and progress locally.
+7. Provide a clean, responsive experience in light and dark themes.
+8. Work without user accounts or backend infrastructure.
+
+## **3. Target audience**
+
+| Audience         | Primary need                         |
+| ---------------- | ------------------------------------ |
+| Python beginners | Learn Python from zero               |
+| College students | Practise programming and DSA         |
+| Job seekers      | Prepare for Python coding interviews |
+| Developers       | Test Python snippets quickly         |
+| Self-learners    | Follow a structured learning path    |
+
+## **4. Scope and limitations**
+
+### **Included in the first release**
+
+- Complete Python curriculum.
+- Lesson content with runnable examples.
+- Python code playground.
+- Static coding challenges.
+- Static test-case evaluation.
+- Debugging exercises.
+- Local workspace and saved programs.
+- Learning progress dashboard.
+- Light and dark themes.
+- Browser-based data persistence.
+- Responsive desktop, tablet, and mobile layouts.
+
+### **Not included**
+
+- Backend or server-side database.
+- User registration and login.
+- Cloud synchronisation across devices.
+- Online multiplayer or coding contests.
+- Server-side code execution.
+- Server-verified hidden test cases.
+- Remote code submissions.
+- Instructor or administrator dashboard.
+- Social profiles or leaderboards.
+
+## **5. Application structure and navigation**
+
+The application should have a consistent sidebar navigation on desktop and a responsive navigation drawer or bottom navigation on smaller screens.
+
+[EdTech - Online Course Dashboard UI Kit by Illiyin Studio on Dribbble](https://images.openai.com/static-rsc-4/x7hk1X62dEEY1o9j-9hxvDwWgJREjdZWM7OueJA1Hig6PxUxUiRv4V0vNxESYVtxaS8iHaHNqE7Crg3RoKxJe-rqofN0k_IpWPe9z_6W2E6PoyNuq66dzteg8LQNvtNAmvJHoARnM0U0D2WBXkdXMTD89xbmudk-Gu2yVDT7LCY?purpose=inline)
+
+[dribbble.com](https://dribbble.com/shots/21101242-EdTech-Online-Course-Dashboard-UI-Kit?utm_source=chatgpt.com)
+
+### **Main navigation**
+
+| Menu            | Purpose                          |
+| --------------- | -------------------------------- |
+| Dashboard       | Learning overview                |
+| Learn Python    | Structured Python lessons        |
+| Code Playground | Write and execute Python         |
+| DSA Practice    | Solve coding problems            |
+| Debugging Lab   | Learn to identify and fix errors |
+| My Workspace    | Manage saved Python programs     |
+| My Progress     | View learning statistics         |
+| Settings        | Theme and editor preferences     |
+
+### **Global application header**
+
+The header should contain:
+
+- PythonLab logo and product name.
+- Current page title or breadcrumb.
+- Search lessons and coding problems.
+- Theme toggle.
+- Editor preferences shortcut where relevant.
+- User-independent local profile indicator, such as "My Learning".
+
+Do not display a fake profile, fake user name, fake online status, or fake leaderboard.
+
+### **Responsive behaviour**
+
+- Desktop: expandable/collapsible sidebar.
+- Tablet: compact sidebar or navigation drawer.
+- Mobile: slide-out navigation and stacked content.
+- Code editor: full-width editor with collapsible output and problem panels.
+- Avoid squeezing Monaco Editor into narrow multi-column layouts.
+
+## **6. Dashboard module**
+
+The dashboard is the user's main landing page after opening the application.
+
+[DSAdojo – Gamified DSA Learning App | Peerlist](https://images.openai.com/static-rsc-4/KAX_GlU6BUuLQgg5lG_JgLqwX_mq4JNyXpZHPwaOZwsLhI_XS3ZoS4LrkNVzW55V-cWGYdRTK4lBNTQJJVinJUIkZHu-Vr7QtG60IE26XWXDVdcAs62KSrV316rCPZJYUPekgIXy_eYgUsj--YKVDfFtnXbKfbH9czcCjW5hu4o?purpose=inline)
+
+[peerlist.io](https://peerlist.io/syskey8/project/dsadojo--gamified-dsa-learning-app?utm_source=chatgpt.com)
+
+### **6.1 Dashboard sections**
+
+**A. Welcome section**
+
+Display:
+
+- Welcome heading.
+- Short motivational message.
+- Current learning level, calculated from completed lessons.
+- Continue Learning button.
+
+**B. Learning overview**
+
+Display actual locally stored statistics:
+
+| Metric                | Calculation                             |
+| --------------------- | --------------------------------------- |
+| Lessons completed     | Count of completed lessons              |
+| Problems solved       | Count of successfully solved challenges |
+| Total coding attempts | Number of recorded submissions          |
+| Learning streak       | Consecutive days with recorded activity |
+| Completion percentage | Completed lessons / total lessons × 100 |
+
+If the user has no activity, show zero and a helpful empty state. Never generate random progress.
+
+**C. Continue learning**
+
+Show:
+
+- Last opened lesson.
+- Lesson title.
+- Topic.
+- Completion status.
+- Continue button.
+
+If no lesson has been opened, show a Start Learning action.
+
+**D. Daily coding challenge**
+
+Show one selected static challenge from the challenge dataset.
+
+It can be selected using a deterministic date-based rotation or a fixed featured challenge. The same challenge should appear consistently for the selected date.
+
+**E. Recent programs**
+
+Display the latest locally saved Python programs with:
+
+- File name.
+- Last modified date.
+- Open button.
+- Delete option.
+
+**F. Recommended topics**
+
+Show topics based on actual progress:
+
+- Next incomplete lesson.
+- Topics with incomplete exercises.
+- DSA categories not yet attempted.
+
+Recommendations must come from the static curriculum and local progress data, not an AI service.
+
+## **7. Python learning module**
+
+This is the main educational section of PythonLab.
+
+[g2.com](https://www.g2.com/products/programiz/reviews?utm_source=chatgpt.com)
+
+### **7.1 Curriculum structure**
+
+The curriculum should be divided into learning levels, modules, and lessons.
+
+| Level                  | Topics                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| 1. Python Foundations  | Introduction, installation concepts, syntax, variables, data types, input/output                |
+| 2. Python Basics       | Operators, conditions, loops, strings, lists, tuples, sets, dictionaries                        |
+| 3. Core Python         | Functions, arguments, scope, recursion, modules, packages                                       |
+| 4. Intermediate Python | File handling, exceptions, OOP, inheritance, polymorphism, comprehensions                       |
+| 5. Advanced Python     | Iterators, generators, decorators, context managers, regular expressions                        |
+| 6. Professional Python | Virtual environments, pip, project structure, logging, testing, debugging                       |
+| 7. Developer Skills    | JSON, APIs, HTTP concepts, database fundamentals, automation                                    |
+| 8. Algorithms and DSA  | Searching, sorting, recursion, linked lists, stacks, queues, trees, graphs, dynamic programming |
+
+The content should be stored as structured static files. Each lesson must have a stable ID so progress remains linked correctly even if lesson titles change.
+
+### **7.2 Lesson detail page**
+
+Each lesson should contain:
+
+1. Lesson title and description.
+2. Learning objectives.
+3. Estimated learning time.
+4. Concept explanation.
+5. Syntax explanation.
+6. Real-world example.
+7. Runnable Python example.
+8. Expected output.
+9. Common mistakes.
+10. Practice exercise.
+11. Related lessons.
+12. Previous and next lesson navigation.
+13. Mark as completed action.
+
+### **7.3 Example lesson structure**
+
+**Lesson: Python Variables**
+
+Explanation:
+
+A variable is a named place used to store a value.
+
+Example:
+
+```
+name = "Vinay"age = 23city = "Hyderabad"print(name)print(age)print(city)
+```
+
+Expected output:
+
+```
+Vinay
+23
+Hyderabad
+```
+
+The lesson page should include a **Run Code** button. Clicking it should execute the example using the shared Python execution engine.
+
+### **7.4 Lesson interactions**
+
+- Run example code.
+- Reset example code.
+- Copy code.
+- Open example in Playground.
+- Complete lesson.
+- Navigate to next lesson.
+- Retry exercise.
+- View hints.
+
+### **7.5 Lesson completion rules**
+
+A lesson can be marked complete when the user explicitly clicks the completion action or when an exercise completion rule is satisfied, depending on the lesson configuration.
+
+Do not mark lessons completed merely because a user opens them.
+
+## **8. Code Playground module**
+
+The Playground is the main Python development environment.
+
+[Roadmap to Become a Software Engineer](https://images.openai.com/static-rsc-4/E_92sjTaBsT_5rjiAWPznEs_FKUNT0k2i0Se3XZf523Lp1xUAQl4zj7K9q0-4oEfLMib8ElbsAISc57ueuX7Orl_OidTYfnQVesUS6FNRAx5uV9zUB1WKVEDBoxZBfkw5vq_6k6vTepOnEb1JvT76JmRmHQFcJqBiXEWj5VPgH8?purpose=inline)
+
+[programiz.pro](https://programiz.pro/resources/roadmap-to-become-a-software-engineer/?utm_source=chatgpt.com)
+
+### **8.1 Editor layout**
+
+The screen should contain:
+
+- Left: file explorer or saved programs.
+- Centre: Monaco code editor.
+- Bottom: output, errors, and input panels.
+- Top: editor toolbar.
+- Optional right-side panel: editor settings or documentation.
+
+### **8.2 Editor features**
+
+| Feature             | Requirement                       |
+| ------------------- | --------------------------------- |
+| Syntax highlighting | Python syntax                     |
+| Line numbers        | Enabled                           |
+| Auto indentation    | Enabled                           |
+| Bracket matching    | Enabled                           |
+| Code folding        | Enabled                           |
+| Find and replace    | Supported                         |
+| Multiple tabs       | Supported                         |
+| Minimap             | Configurable                      |
+| Font size           | Adjustable                        |
+| Word wrap           | Configurable                      |
+| Editor theme        | Light/dark                        |
+| Keyboard shortcuts  | Run, save, format where supported |
+
+### **8.3 Toolbar actions**
+
+**Run**
+
+- Execute current code.
+- Show execution state.
+- Display stdout and stderr separately.
+- Show execution duration.
+- Display Python exceptions.
+
+**Stop**
+
+- Stop the active execution by terminating its Web Worker.
+- Recreate the worker for the next execution.
+- Do not leave the interface permanently in a running state.
+
+**Reset**
+
+- Restore the editor to its initial sample code or configured default.
+- Ask for confirmation if unsaved changes would be lost.
+
+**Save**
+
+- Save the current program to IndexedDB.
+- Update the file's modified timestamp.
+
+**Download**
+
+\- Download the current code as a `.py` file.
+
+**Clear output**
+
+\- Clear the current console without deleting the source code.
+
+### **8.4 Input handling**
+
+The Playground must support programs that use `input()`.
+
+Example:
+
+```
+name = input("Enter your name: ")print("Hello", name)
+```
+
+For the initial release, implement a pre-supplied input panel.
+
+The user can enter input lines before execution:
+
+```
+Vinay
+```
+
+The Python runtime should receive these lines through a custom stdin bridge.
+
+For programs requiring multiple inputs, support one line per input value.
+
+A later enhancement may provide an interactive terminal that accepts input while the program is running.
+
+### **8.5 Output panel**
+
+Use separate tabs:
+
+- Output.
+- Errors.
+- Input.
+- Execution details.
+
+Show meaningful states:
+
+- Ready.
+- Initialising Python.
+- Running.
+- Completed.
+- Error.
+- Timed out.
+- Stopped.
+
+Do not show a successful status if execution failed.
+
+## **9. Python execution engine**
+
+Core technical module
+
+This is the most important part of the application. The Playground, lessons, debugging exercises, and DSA practice should all use the same Python execution engine.
+
+### **9.1 Execution architecture**
+
+\#chatgpt-mermaid-\_r_1n2\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_1n2\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_1n2\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_1n2\_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-\_r_1n2\_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_1n2\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_1n2\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_1n2\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_1n2\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_1n2\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1n2\_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1n2\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_1n2\_ p{margin:0;}#chatgpt-mermaid-\_r_1n2\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_1n2\_ .label text,#chatgpt-mermaid-\_r_1n2\_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ .node rect,#chatgpt-mermaid-\_r_1n2\_ .node circle,#chatgpt-mermaid-\_r_1n2\_ .node ellipse,#chatgpt-mermaid-\_r_1n2\_ .node polygon,#chatgpt-mermaid-\_r_1n2\_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .rough-node .label text,#chatgpt-mermaid-\_r_1n2\_ .node .label text,#chatgpt-mermaid-\_r_1n2\_ .image-shape .label,#chatgpt-mermaid-\_r_1n2\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_1n2\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .rough-node .label,#chatgpt-mermaid-\_r_1n2\_ .node .label,#chatgpt-mermaid-\_r_1n2\_ .image-shape .label,#chatgpt-mermaid-\_r_1n2\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_1n2\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_1n2\_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1n2\_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1n2\_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-\_r_1n2\_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_1n2\_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_1n2\_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_1n2\_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-\_r_1n2\_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_1n2\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1n2\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_1n2\_ .icon-shape,#chatgpt-mermaid-\_r_1n2\_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_1n2\_ .icon-shape p,#chatgpt-mermaid-\_r_1n2\_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-\_r_1n2\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_1n2\_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_1n2\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_1n2\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_1n2\_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_1n2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_1n2\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_1n2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_1n2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1n2\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_1n2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1n2\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_1n2\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_1n2\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_1n2\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_1n2\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .node rect,#chatgpt-mermaid-\_r_1n2\_ .node circle,#chatgpt-mermaid-\_r_1n2\_ .node ellipse,#chatgpt-mermaid-\_r_1n2\_ .node polygon,#chatgpt-mermaid-\_r_1n2\_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_1n2\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_1n2\_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_1n2\_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_1n2\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1n2\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}React ApplicationExecution ControllerWorker ManagerDedicated Web WorkerPyodide RuntimePython Code ExecutionCapture stdout stderrExecution ResultReact Output UITimeout ControllerTerminate WorkerDeadline exceeded
+
+### **9.2 Pyodide integration**
+
+- Load a pinned, compatible Pyodide version.
+- Initialise the Python runtime once per worker lifecycle.
+- Reuse the runtime for normal sequential executions.
+- Load runtime assets from reliable URLs and configure deployment paths correctly.
+- Handle initialisation failures and missing assets.
+- Avoid reinitialising Pyodide for every lesson example.
+
+### **9.3 Web Worker requirements**
+
+The worker should:
+
+- Receive source code and execution ID.
+- Execute code using Pyodide.
+- Capture stdout and stderr.
+- Return result, errors, and metadata.
+- Handle execution failures.
+- Report completion status.
+- Support input bridging.
+- Enforce output size limits.
+
+The main thread should:
+
+- Start the execution.
+- Track the active execution ID.
+- Set a deadline.
+- Terminate the worker if execution exceeds the deadline.
+- Create a fresh worker after termination.
+- Ignore results from obsolete execution IDs.
+
+**Important:** A timer alone cannot stop a synchronous infinite Python loop running inside a worker. The main thread must be able to terminate the worker itself.
+
+### **9.4 Execution limits**
+
+Recommended initial limits:
+
+| Setting                                   | Default            |
+| ----------------------------------------- | ------------------ |
+| Execution timeout                         | 5 seconds          |
+| Maximum output                            | 100 KB             |
+| Simultaneous Python executions per worker | 1                  |
+| Worker initialisation timeout             | 30 seconds         |
+| Input mode                                | Pre-supplied lines |
+
+These should be configurable.
+
+### **9.5 Error handling**
+
+Support readable reporting for:
+
+- SyntaxError
+- IndentationError
+- NameError
+- TypeError
+- ValueError
+- IndexError
+- KeyError
+- AttributeError
+- ZeroDivisionError
+- ImportError
+- ModuleNotFoundError
+- RecursionError
+- Timeout
+
+Show the actual Python traceback where available. Do not replace real exceptions with fabricated error messages.
+
+### **9.6 Technical limitations**
+
+Pyodide runs Python through WebAssembly in the browser. It is not identical to a full desktop Python installation.
+
+- Some native packages and OS-dependent modules will not work.
+- Some packages may require additional compatible loading steps.
+- Browser storage and file access are restricted.
+- Execution is local to the user's browser.
+- Worker isolation is not a secure operating-system sandbox.
+
+Never describe the frontend execution engine as a secure server sandbox.
+
+## **10. DSA Practice module**
+
+The DSA section should contain a collection of static coding problems with locally evaluated submissions.
+
+[Answer Coding Questions](https://images.openai.com/static-rsc-4/C571T14C0g_KGJLqml4GfmriyVoG5ZaVlL3mvadPmp8WXPwN-9Nr4GHSdswrxNqRivboWA_CtpcZOaQ5dYh4OBpSgk8c0DJFnBADTt4aIoBr54_UfVSL46L9ICaUwMNlKeFc8N_M1-1SmD8DQB1YFKNrlX6HRLDTcC3xISdTaLw?purpose=inline)
+
+[candidatesupport.hackerrank.com](https://candidatesupport.hackerrank.com/articles/9623161883-answer-coding-questions?utm_source=chatgpt.com)
+
+### **10.1 DSA categories**
+
+| Category            | Example problems                         |
+| ------------------- | ---------------------------------------- |
+| Arrays              | Find maximum, remove duplicates          |
+| Strings             | Reverse string, palindrome               |
+| Hash Maps           | Frequency counter, two sum               |
+| Two Pointers        | Pair sum, reverse array                  |
+| Sliding Window      | Maximum sum subarray                     |
+| Searching           | Linear search, binary search             |
+| Sorting             | Bubble, selection, insertion, merge sort |
+| Recursion           | Factorial, Fibonacci                     |
+| Backtracking        | Generate subsets                         |
+| Linked Lists        | Reverse linked list                      |
+| Stack               | Balanced parentheses                     |
+| Queue               | Queue implementation                     |
+| Trees               | Tree traversal                           |
+| Graphs              | BFS and DFS                              |
+| Dynamic Programming | Climbing stairs, coin change             |
+
+### **10.2 Difficulty levels**
+
+- Easy
+- Medium
+- Hard
+
+Each challenge must have:
+
+- Problem title.
+- Unique problem ID.
+- Category.
+- Difficulty.
+- Problem description.
+- Input format.
+- Output format.
+- Constraints.
+- Examples.
+- Starter code.
+- Function signature, if applicable.
+- Static test cases.
+- Hints.
+- Explanation.
+- Solution code.
+- Time complexity.
+- Space complexity.
+
+### **10.3 Coding problem page**
+
+The layout should contain:
+
+**Left panel**
+
+- Problem description.
+- Examples.
+- Constraints.
+- Hints.
+- Explanation.
+
+**Right panel**
+
+- Monaco editor.
+- Run button.
+- Submit button.
+- Reset button.
+- Test results.
+
+**Bottom panel**
+
+- Sample tests.
+- All test results.
+- Runtime error.
+- Execution details.
+
+### **10.4 Run vs Submit**
+
+**Run**
+
+- Runs the user's code against sample test cases.
+- Shows the actual output.
+- Does not mark the problem as solved.
+
+**Submit**
+
+- Runs the complete static test-case collection for that problem.
+- Checks all test cases.
+- Marks the challenge solved only if all required tests pass.
+- Saves the submission result locally.
+
+This distinction must be consistent throughout the platform.
+
+## **11. Static coding test system**
+
+No backend required
+
+This section defines exactly how coding challenges and their test cases will work.
+
+### **11.1 Where test cases are stored**
+
+All coding questions and their test cases will be stored inside the frontend source code.
+
+Recommended structure:
+
+```
+src/
+  data/
+    exercises/
+      arrays.js
+      strings.js
+      hashmaps.js
+      recursion.js
+      searching.js
+      sorting.js
+      linked-lists.js
+      stacks.js
+      queues.js
+      trees.js
+      graphs.js
+      dynamic-programming.js
+```
+
+Every problem should have its own unique ID.
+
+Example static problem:
+
+```
+export const twoSumProblem = {
+  id: "array-two-sum-001",
+  title: "Two Sum",
+  category: "Arrays",
+  difficulty: "Easy",
+
+  description:
+    "Given an array of integers and a target, return the indices of two numbers that add up to the target.",
+
+  functionName: "two_sum",
+
+  starterCode: `def two_sum(nums, target):
+    # Write your solution here
+    pass`,
+
+  testCases: [
+    {
+      id: "test-1",
+      input: [[2, 7, 11, 15], 9],
+      expected: [0, 1]
+    },
+    {
+      id: "test-2",
+      input: [[3, 2, 4], 6],
+      expected: [1, 2]
+    },
+    {
+      id: "test-3",
+      input: [[3, 3], 6],
+      expected: [0, 1]
+    }
+  ],
+
+  hints: [
+    "Think about storing previously visited values.",
+    "A hash map can help you find the required complement."
+  ],
+
+  solution: `def two_sum(nums, target):
+    seen = {}
+
+    for index, number in enumerate(nums):
+        complement = target - number
+
+        if complement in seen:
+            return [seen[complement], index]
+
+        seen[number] = index
+
+    return []`,
+
+  explanation:
+    "Use a dictionary to store previously visited numbers and their indices.",
+
+  timeComplexity: "O(n)",
+  spaceComplexity: "O(n)"
+};
+```
+
+The example above is illustrative. The actual curriculum should include a reviewed and tested set of challenges.
+
+### **11.2 Test-case evaluation**
+
+The platform must support two kinds of Python problems.
+
+**Type A: Function-based problems**
+
+Example starter code:
+
+```
+def add_numbers(a, b):    return a + b
+```
+
+The evaluator should:
+
+1. Load the user's code into the Python runtime.
+2. Execute the submitted function.
+3. Pass the static input arguments.
+4. Capture the returned value.
+5. Compare the returned value with the expected result.
+6. Record pass or fail.
+
+**Type B: Standard input/output problems**
+
+Example:
+
+```
+a = int(input())b = int(input())print(a + b)
+```
+
+The evaluator should:
+
+1. Supply the static input lines.
+2. Execute the complete program.
+3. Capture stdout.
+4. Normalise output according to the problem's comparison rules.
+5. Compare it against expected output.
+6. Record pass or fail.
+
+Do not assume every problem can be evaluated using stdout. Function-return problems and stdin/stdout problems need separate evaluation methods.
+
+### **11.3 Comparison rules**
+
+Define comparison behaviour per problem:
+
+| Output type     | Comparison                                        |
+| --------------- | ------------------------------------------------- |
+| Integers        | Exact numeric equality                            |
+| Strings         | Exact string equality unless configured otherwise |
+| Lists           | Ordered element-by-element comparison             |
+| Tuples          | Element-by-element comparison                     |
+| Dictionaries    | Key/value comparison                              |
+| Sets            | Unordered element comparison                      |
+| Floating-point  | Configurable tolerance                            |
+| Standard output | Normalised text comparison                        |
+
+Avoid comparing Python objects by converting everything into strings. For example, `[1, 2]` and `[2, 1]` should not be considered equal for an ordered list problem.
+
+### **11.4 Test results interface**
+
+[Frequently Asked Questions During the Test](https://images.openai.com/static-rsc-4/m4HcL5v6kNWBHZa5u4BbWfkSm40RTbH0dDUEwLh8CL3jgcmmktbNp4PUqROXMibnTZ6WGdhnkJvwebwqiOM9Jmc0p9JjFv9ZFJYkpzeduMJGwU82HYOvQvv7bx5N6KWULMBcVHBrjSBgiqPP4h0cNNWxPoinSo8MB57UhDa_4pw?purpose=inline)
+
+[candidatesupport.hackerrank.com](https://candidatesupport.hackerrank.com/articles/2859650598-frequently-asked-questions-during-the-test?utm_source=chatgpt.com)
+
+After submission, show:
+
+- Total test cases.
+- Passed test cases.
+- Failed test cases.
+- Execution errors.
+- Execution timeout, if applicable.
+- Overall result.
+- A clear explanation for failed visible test cases.
+
+Example:
+
+**Submission result**
+
+Passed
+
+# **3 / 3**
+
+Static test cases passed
+
+Test case 1
+
+&#x20;Passed
+
+Test case 2
+
+&#x20;Passed
+
+Test case 3
+
+&#x20;Passed
+
+The numbers above are an interface illustration, not actual user submission results.
+
+### **11.5 Important limitation of static tests**
+
+Because all test cases are shipped to the browser:
+
+- Users can inspect the test data.
+- Users can inspect expected answers.
+- Users can modify frontend code.
+- Users can potentially bypass local evaluation.
+- There is no trusted server to verify submissions.
+
+Therefore, call these **local practice tests**, not secure hidden tests or official assessments.
+
+For the first release, this is acceptable because the product is a self-learning and practice platform, not a competitive coding judge.
+
+## **12. Debugging Lab**
+
+The Debugging Lab should teach users how to identify and correct common Python errors.
+
+[A Large Scale RCT on Effective Error Messages in CS1 | Stanford HAI](https://images.openai.com/static-rsc-4/t0U-UcZwL5OAHP0VN8XlWr0R4XX2pRWPk73SkrdT1gcAsBArLpzt-LUm5ls0-SwuJtBtlAakukgn_KLpQ_-coPfRBbMmkubdi8WjHmN-WB-y4XKiJS2XvDWQnMicNP6Yed8z1BjP_uyVShf4_pdK29CJfXwUAktSAecKxeYQ4Rw?purpose=inline)
+
+[hai.stanford.edu](https://hai.stanford.edu/research/a-large-scale-rct-on-effective-error-messages-in-cs1?utm_source=chatgpt.com)
+
+### **12.1 Debugging categories**
+
+1. Syntax errors.
+2. Indentation errors.
+3. Name errors.
+4. Type errors.
+5. Value errors.
+6. Index errors.
+7. Key errors.
+8. Attribute errors.
+9. Zero division errors.
+10. Import errors.
+11. Logic errors.
+12. Infinite loops and timeouts.
+
+### **12.2 Debugging exercises**
+
+Each exercise should include:
+
+- Exercise ID.
+- Title.
+- Difficulty.
+- Problem description.
+- Incorrect Python code.
+- Expected behaviour.
+- Error category.
+- Hint.
+- Corrected solution.
+- Explanation.
+
+### **12.3 Exercise modes**
+
+**Mode A: Find the error**
+
+Display incorrect code and ask the learner to identify the error.
+
+**Mode B: Fix the code**
+
+Allow the learner to edit and execute incorrect code until the expected behaviour is achieved.
+
+**Mode C: Predict the output**
+
+Show code and ask the learner to predict the output before running it.
+
+**Mode D: Understand the traceback**
+
+Display an actual traceback and explain the error category, source line, and possible reason.
+
+### **12.4 Error explanation system**
+
+Use actual Python exceptions and a rule-based explanation library.
+
+For example:
+
+```
+print(username)
+```
+
+If `username` has not been defined, show the actual `NameError` and an explanation:
+
+- What happened: Python cannot find the variable.
+- Why it happened: The variable may not have been created or may have a different spelling.
+- How to fix it: Define the variable before using it.
+
+Explanations should be linked to exception types and curated static content. Do not claim the system uses AI-powered debugging.
+
+## **13. My Workspace module**
+
+This section allows users to save and manage their Python programs.
+
+[10 neat tricks for Visual Studio Code | InfoWorld](https://images.openai.com/static-rsc-4/4gnwE4M2RAoLr4M482b14ahTgMTiE8weati0cr3qAr-EovEKfEUT8oawiIuamnyqI7xpTrJS2HyEBoyLoRGPtuhCEQ_DTo_jbyqsxryZJVeSFEDEVnaaPsz0b5I0pt-RQE9IoHdv9c1hl7ACj8N1WmkI0EG73IXNH3hpAUJd4ZM?purpose=inline)
+
+[infoworld.com](https://www.infoworld.com/article/2261621/6-neat-tricks-for-visual-studio-code.html?utm_source=chatgpt.com)
+
+### **13.1 Workspace functionality**
+
+- Create Python file.
+- Open saved file.
+- Rename file.
+- Delete file.
+- Duplicate file.
+- Edit code.
+- Save changes.
+- Download `.py` file.
+- Search saved files.
+- Sort by name or modified date.
+- View recent files.
+
+### **13.2 File storage**
+
+Use IndexedDB for:
+
+- Python source files.
+- Multiple saved snippets.
+- Larger execution history.
+- Local user activity records.
+
+Use LocalStorage for:
+
+- Theme preference.
+- Editor font size.
+- Sidebar state.
+- Small interface preferences.
+
+### **13.3 Virtual filesystem**
+
+The application should implement its own virtual file manager.
+
+It is not a complete operating-system filesystem and must not claim to access arbitrary local files without the user's explicit file-selection action.
+
+Users can download files or import existing `.py` files through a file picker.
+
+### **13.4 File data structure**
+
+```
+{
+  id: "file_001",
+  name: "hello_world.py",
+  content: 'print("Hello World")',
+  createdAt: "2026-12-19T10:00:00.000Z",
+  updatedAt: "2026-12-19T10:30:00.000Z"
+}
+```
+
+Use generated IDs and actual timestamps when saving files. The example values above are only schema examples.
+
+## **14. Progress and analytics module**
+
+The Progress page must display real user activity recorded locally.
+
+[Codexa | Devpost](https://images.openai.com/static-rsc-4/XZ7V_VNMKy_89yBux0c4W4SyqAIA-7hF_znvEwFym9kbKZXqnrDBiau4HWur210PGjyU6bqMZ7oRVnTKVxCJqxrVDdCa4z6DwxSXCHW2o_IzXeDHECKILWdZRn9_n_tzyZJOF6QALa4g7l5bHc9NIwgSri-zK1cwWtphxPyz3FY?purpose=inline)
+
+[devpost.com](https://devpost.com/software/codexa?utm_source=chatgpt.com)
+
+### **14.1 Progress metrics**
+
+| Metric               | Source                                                           |
+| -------------------- | ---------------------------------------------------------------- |
+| Completed lessons    | Lesson progress records                                          |
+| Attempted challenges | Submission records                                               |
+| Solved challenges    | Successful submissions                                           |
+| Total attempts       | All recorded submissions                                         |
+| Accuracy             | Passed test cases / executed test cases                          |
+| Learning streak      | Daily activity records                                           |
+| Time spent           | Recorded active learning sessions, clearly labelled as estimated |
+
+### **14.2 Progress sections**
+
+- Overall learning progress.
+- Lesson completion.
+- Topic-wise completion.
+- DSA solved count.
+- Difficulty-wise problem performance.
+- Recent activity.
+- Weekly activity chart.
+- Learning streak.
+- Recently completed lessons.
+
+### **14.3 Progress rules**
+
+- Opening a lesson does not count as completing it.
+- Running code does not count as solving a DSA problem.
+- A challenge is solved only when all required tests pass.
+- Repeated submissions should be stored as separate attempts.
+- Reopening the app should retain existing progress.
+- Resetting progress should require confirmation.
+
+Do not display fake streaks, fake charts, or random performance percentages.
+
+## **15. Static content management**
+
+Because there is no backend or CMS, all platform content will be managed through the project's source files.
+
+### **15.1 Content types**
+
+| Content             | Storage        |
+| ------------------- | -------------- |
+| Lessons             | Static JS/JSON |
+| Lesson examples     | Static JS/JSON |
+| DSA problems        | Static JS/JSON |
+| Test cases          | Static JS/JSON |
+| Hints               | Static JS/JSON |
+| Solutions           | Static JS/JSON |
+| Debugging exercises | Static JS/JSON |
+| Categories          | Static JS/JSON |
+| App preferences     | LocalStorage   |
+| User progress       | IndexedDB      |
+| Saved code          | IndexedDB      |
+
+### **15.2 Content validation**
+
+Before publishing:
+
+- Every lesson must have a unique ID.
+- Every exercise must have a unique ID.
+- Every problem must have valid test cases.
+- Starter code must use the correct function signature.
+- Expected outputs must match the intended solution.
+- Every problem solution must pass its own test cases.
+- Every lesson's navigation references must exist.
+- Every category reference must be valid.
+
+A local development validation script should check these conditions during development/build.
+
+### **15.3 Adding future content**
+
+To add a new problem:
+
+1. Create the problem object in the correct category file.
+2. Add its starter code.
+3. Add static test cases.
+4. Add a verified solution.
+5. Add hints and explanation.
+6. Run the local validation script.
+7. Rebuild and deploy the frontend.
+
+No backend data-entry screen is required.
+
+## **16. Settings module**
+
+Settings should allow users to customise their local application experience.
+
+### **16.1 Appearance**
+
+- Light theme.
+- Dark theme.
+- System theme.
+- Persist selected theme.
+- Smooth theme transition.
+
+### **16.2 Editor settings**
+
+| Setting          | Default        |
+| ---------------- | -------------- |
+| Font family      | JetBrains Mono |
+| Font size        | 14px           |
+| Tab size         | 4 spaces       |
+| Word wrap        | On             |
+| Minimap          | Off            |
+| Line numbers     | On             |
+| Auto indentation | On             |
+| Bracket matching | On             |
+
+### **16.3 Execution settings**
+
+- Execution timeout.
+- Output size limit.
+- Clear output before running.
+- Automatically save editor content.
+- Confirm before resetting code.
+
+Provide a Restore Defaults action.
+
+## **17. UI/UX design system**
+
+The interface should feel like a combination of a modern developer tool and an interactive learning platform.
+
+### **17.1 Design direction**
+
+- Minimal and professional.
+- Clear information hierarchy.
+- Comfortable reading experience.
+- Developer-focused interface.
+- Consistent spacing.
+- Subtle borders and shadows.
+- Rounded cards without excessive decoration.
+- Good contrast in both themes.
+
+### **17.2 Colour palette**
+
+## **Light theme**
+
+Clean and comfortable
+
+Primary
+
+\#4F46E5
+
+Secondary
+
+\#334155
+
+Background
+
+\#F8FAFC
+
+Surface
+
+\#FFFFFF
+
+Border
+
+\#E2E8F0
+
+Text
+
+\#0F172A
+
+Muted
+
+\#64748B
+
+Success
+
+\#16A34A
+
+Error
+
+\#DC2626
+
+## **Dark theme**
+
+Focused developer workspace
+
+Primary
+
+\#818CF8
+
+Secondary
+
+\#94A3B8
+
+Background
+
+\#0B1120
+
+Surface
+
+\#151E2E
+
+Border
+
+\#273449
+
+Text
+
+\#F1F5F9
+
+Muted
+
+\#94A3B8
+
+Success
+
+\#4ADE80
+
+Error
+
+\#F87171
+
+### **17.3 Typography**
+
+| Usage            | Font           |
+| ---------------- | -------------- |
+| Main application | Inter          |
+| Headings         | Inter          |
+| Body text        | Inter          |
+| Code editor      | JetBrains Mono |
+| Output console   | JetBrains Mono |
+
+### **17.4 Button design**
+
+| Button type | Style                          |
+| ----------- | ------------------------------ |
+| Primary     | Indigo background              |
+| Secondary   | Surface background with border |
+| Success     | Green                          |
+| Danger      | Red                            |
+| Ghost       | Transparent                    |
+| Disabled    | Muted background and text      |
+
+Important buttons such as Run, Submit, Save, and Stop should have clear icons and text labels.
+
+### **17.5 Component consistency**
+
+Build reusable components for:
+
+- Sidebar.
+- Header.
+- Buttons.
+- Cards.
+- Badges.
+- Modal dialogs.
+- Tabs.
+- Progress bars.
+- Empty states.
+- Loading indicators.
+- Toast notifications.
+- Code editor.
+- Output console.
+- Test-case result rows.
+
+## **18. Technical architecture and technology stack**
+
+### **18.1 Final technology stack**
+
+| Layer             | Technology             | Purpose                   |
+| ----------------- | ---------------------- | ------------------------- |
+| Frontend          | React                  | UI                        |
+| Build tool        | Vite                   | Development/build         |
+| Language          | JavaScript / JSX       | Application code          |
+| Routing           | React Router           | Navigation                |
+| Styling           | Bootstrap + custom CSS | Responsive UI             |
+| Icons             | Lucide React           | Icons                     |
+| Code editor       | Monaco Editor          | Python editor             |
+| Python runtime    | Pyodide                | Browser Python execution  |
+| Thread management | Web Workers            | Separate execution thread |
+| Local database    | IndexedDB              | Files and progress        |
+| Preferences       | LocalStorage           | Settings                  |
+| Charts            | Recharts               | Progress visualisation    |
+| Markdown          | React Markdown         | Lesson content            |
+| Deployment        | Netlify                | Hosting                   |
+
+### **18.2 Recommended project structure**
+
+```
+pythonlab/
+│
+├── public/
+│   ├── favicon.svg
+│   └── assets/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── common/
+│   │   ├── navigation/
+│   │   ├── dashboard/
+│   │   ├── editor/
+│   │   ├── console/
+│   │   ├── lessons/
+│   │   ├── challenges/
+│   │   ├── debugging/
+│   │   └── progress/
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   ├── LearnPython.jsx
+│   │   ├── LessonDetail.jsx
+│   │   ├── Playground.jsx
+│   │   ├── DSAPractice.jsx
+│   │   ├── ProblemDetail.jsx
+│   │   ├── DebuggingLab.jsx
+│   │   ├── Workspace.jsx
+│   │   ├── Progress.jsx
+│   │   └── Settings.jsx
+│   │
+│   ├── engine/
+│   │   ├── python.worker.js
+│   │   ├── workerManager.js
+│   │   ├── executionController.js
+│   │   ├── outputCapture.js
+│   │   ├── inputManager.js
+│   │   ├── errorAnalyzer.js
+│   │   └── pyodideLoader.js
+│   │
+│   ├── data/
+│   │   ├── curriculum.js
+│   │   ├── lessons/
+│   │   ├── exercises/
+│   │   ├── challenges/
+│   │   └── debugging/
+│   │
+│   ├── services/
+│   │   ├── database.js
+│   │   ├── lessonService.js
+│   │   ├── challengeService.js
+│   │   ├── workspaceService.js
+│   │   └── progressService.js
+│   │
+│   ├── hooks/
+│   │   ├── usePythonRunner.js
+│   │   ├── useTheme.js
+│   │   ├── useEditor.js
+│   │   └── useProgress.js
+│   │
+│   ├── utils/
+│   │   ├── evaluator.js
+│   │   ├── validators.js
+│   │   ├── formatter.js
+│   │   └── helpers.js
+│   │
+│   ├── styles/
+│   │   ├── variables.css
+│   │   ├── light-theme.css
+│   │   ├── dark-theme.css
+│   │   └── global.css
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── vite.config.js
+└── netlify.toml
+```
+
+### **18.3 Local database structure**
+
+Use IndexedDB with the following stores:
+
+| Store               | Purpose                                         |
+| ------------------- | ----------------------------------------------- |
+| `lessonProgress`    | Lesson completion and last visited lesson       |
+| `challengeProgress` | Solved status and best results                  |
+| `submissions`       | Local coding attempts                           |
+| `savedFiles`        | User-created Python files                       |
+| `snippets`          | Saved reusable snippets                         |
+| `activityLogs`      | Learning activity                               |
+| `settings`          | User preferences, if not stored in LocalStorage |
+
+Suggested progress record:
+
+```
+{
+  lessonId: "python-variables-001",
+  status: "completed",
+  completedAt: "2026-12-19T10:30:00.000Z"
+}
+```
+
+Suggested submission record:
+
+```
+{
+  id: "submission_001",
+  problemId: "array-two-sum-001",
+  status: "accepted",
+  passedTests: 3,
+  totalTests: 3,
+  submittedAt: "2026-12-19T10:35:00.000Z"
+}
+```
+
+These are example schemas, not pre-filled application data.
+
+### **18.4 No-backend architecture**
+
+\#chatgpt-mermaid-\_r_1rl\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_1rl\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_1rl\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_1rl\_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-\_r_1rl\_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_1rl\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_1rl\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_1rl\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_1rl\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_1rl\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1rl\_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1rl\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_1rl\_ p{margin:0;}#chatgpt-mermaid-\_r_1rl\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_1rl\_ .label text,#chatgpt-mermaid-\_r_1rl\_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ .node rect,#chatgpt-mermaid-\_r_1rl\_ .node circle,#chatgpt-mermaid-\_r_1rl\_ .node ellipse,#chatgpt-mermaid-\_r_1rl\_ .node polygon,#chatgpt-mermaid-\_r_1rl\_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .rough-node .label text,#chatgpt-mermaid-\_r_1rl\_ .node .label text,#chatgpt-mermaid-\_r_1rl\_ .image-shape .label,#chatgpt-mermaid-\_r_1rl\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_1rl\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .rough-node .label,#chatgpt-mermaid-\_r_1rl\_ .node .label,#chatgpt-mermaid-\_r_1rl\_ .image-shape .label,#chatgpt-mermaid-\_r_1rl\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_1rl\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_1rl\_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1rl\_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1rl\_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-\_r_1rl\_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_1rl\_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_1rl\_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_1rl\_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-\_r_1rl\_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_1rl\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_1rl\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_1rl\_ .icon-shape,#chatgpt-mermaid-\_r_1rl\_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_1rl\_ .icon-shape p,#chatgpt-mermaid-\_r_1rl\_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-\_r_1rl\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_1rl\_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_1rl\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_1rl\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_1rl\_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_1rl\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_1rl\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_1rl\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_1rl\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1rl\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_1rl\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_1rl\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_1rl\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_1rl\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_1rl\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_1rl\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .node rect,#chatgpt-mermaid-\_r_1rl\_ .node circle,#chatgpt-mermaid-\_r_1rl\_ .node ellipse,#chatgpt-mermaid-\_r_1rl\_ .node polygon,#chatgpt-mermaid-\_r_1rl\_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_1rl\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_1rl\_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_1rl\_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_1rl\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_1rl\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}User BrowserReact + Vite ApplicationStatic CurriculumStatic DSA ProblemsStatic Test CasesIndexedDBLocalStorageMonaco EditorExecution ControllerWeb WorkerPyodidePython ExecutionNetlify Hosting
+
+There will be no custom API endpoints or server-side database.
+
+The browser downloads the frontend application and its required runtime assets. Python code is executed locally.
+
+## **19. Non-functional requirements**
+
+### **19.1 Performance**
+
+- Keep the main UI responsive while Python is running.
+- Load Pyodide only when needed.
+- Reuse the worker runtime when possible.
+- Lazy-load large modules and lesson content.
+- Avoid loading the entire curriculum into the initial page.
+- Use pagination or filtering for large challenge collections.
+- Avoid unnecessary re-rendering of Monaco Editor.
+
+### **19.2 Reliability**
+
+- Handle worker initialisation errors.
+- Handle Pyodide loading failures.
+- Handle execution timeouts.
+- Handle malformed test data.
+- Handle IndexedDB errors.
+- Handle storage quota issues.
+- Recover gracefully after page refresh.
+- Never silently discard saved programs.
+
+### **19.3 Accessibility**
+
+- Keyboard-accessible navigation.
+- Visible focus indicators.
+- Readable font sizes.
+- Accessible button labels.
+- Sufficient contrast.
+- Screen-reader labels for interactive elements.
+- Do not rely only on colour to indicate test status.
+
+### **19.4 Browser compatibility**
+
+Target current versions of:
+
+- Google Chrome.
+- Microsoft Edge.
+- Firefox.
+- Safari.
+
+Validate Web Worker, WebAssembly, IndexedDB, and Monaco compatibility on the supported browsers.
+
+### **19.5 Privacy**
+
+- No account registration.
+- No personal profile collection.
+- No backend user database.
+- Saved programs and progress remain in the local browser.
+- Do not send user-written code to external analytics services.
+- Explain that clearing browser data may erase locally stored progress.
+- Do not promise cloud backup.
+
+## **20. Netlify deployment requirements**
+
+The project must deploy as a static Vite application.
+
+### **Build configuration**
+
+| Setting           | Value           |
+| ----------------- | --------------- |
+| Build command     | `npm run build` |
+| Publish directory | `dist`          |
+| Node version      | 22              |
+| Hosting           | Netlify         |
+| Backend           | None            |
+
+### **SPA routing**
+
+Add a `netlify.toml` configuration:
+
+```
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+```
+
+Ensure the redirect does not accidentally interfere with static runtime assets.
+
+### **Deployment checklist**
+
+- Confirm the production build succeeds.
+- Verify Monaco assets load.
+- Verify Pyodide and WebAssembly assets load.
+- Verify Web Worker paths work in production.
+- Verify all routes load directly.
+- Verify IndexedDB persistence.
+- Verify both themes.
+- Verify execution and timeout behaviour.
+- Verify mobile layout.
+- Check browser console for errors.
+
+**Offline support:** Do not promise full offline operation in the first release. It can be introduced after confirming the app, Pyodide runtime, and required packages are cached correctly.
+
+## **21. Development roadmap**
+
+Build the application in stages. Do not attempt to implement all modules at once.
+
+1. **Phase 1 — Project foundation**
+   - Create React + Vite project.
+   - Configure routing.
+   - Build navigation and reusable components.
+   - Implement responsive layout.
+   - Implement light and dark themes.
+2. **Phase 2 — Monaco Editor**
+   - Integrate Monaco.
+   - Configure Python language support.
+   - Build editor toolbar.
+   - Implement tabs and file explorer.
+   - Implement editor preferences.
+3. **Phase 3 — Python execution engine**
+   - Integrate Pyodide.
+   - Create Web Worker.
+   - Implement run and stop.
+   - Capture stdout and stderr.
+   - Add timeout management.
+   - Implement stdin bridge.
+   - Handle exceptions.
+4. **Phase 4 — Learning module**
+   - Build curriculum navigation.
+   - Add lesson detail pages.
+   - Add runnable lesson examples.
+   - Implement lesson completion.
+   - Persist lesson progress.
+5. **Phase 5 — DSA practice**
+   - Build problem listing.
+   - Add filters and difficulty levels.
+   - Build problem detail page.
+   - Implement function-based evaluator.
+   - Implement stdin/stdout evaluator.
+   - Add test results and submission history.
+6. **Phase 6 — Debugging Lab**
+   - Add static debugging exercises.
+   - Add actual traceback display.
+   - Implement exercise validation.
+   - Add hints and explanations.
+7. **Phase 7 — Workspace**
+   - Add IndexedDB storage.
+   - Implement create, edit, rename and delete.
+   - Implement import and download.
+   - Add recent programs.
+8. **Phase 8 — Progress**
+   - Add learning statistics.
+   - Add completion charts.
+   - Add challenge statistics.
+   - Add activity and streak calculations.
+9. **Phase 9 — Quality assurance**
+   - Test all Python execution scenarios.
+   - Validate all static test cases.
+   - Test persistence and recovery.
+   - Test responsive layouts.
+   - Test deployment.
+
+## **22. Quality assurance and acceptance criteria**
+
+The application should not be considered complete until these tests pass.
+
+### **Python execution**
+
+- Execute `print("Hello World")`.
+- Execute variables, conditions, and loops.
+- Execute functions and recursion.
+- Execute list, tuple, set, and dictionary examples.
+- Capture standard output correctly.
+- Capture Python errors correctly.
+- Support pre-supplied input.
+- Handle multiple sequential executions.
+- Stop an infinite loop by terminating its worker.
+- Recover after worker termination.
+- Handle Pyodide loading failure.
+
+### **DSA tests**
+
+- Load static problems from the correct category.
+- Execute sample test cases.
+- Evaluate function return values.
+- Evaluate stdin/stdout programs.
+- Compare arrays and nested objects correctly.
+- Support floating-point tolerance.
+- Show individual test results.
+- Record failed submissions.
+- Mark a problem solved only when all required tests pass.
+- Persist submission history after refresh.
+
+### **Learning module**
+
+- Navigate through all curriculum levels.
+- Run lesson examples.
+- Reset lesson code.
+- Mark lessons complete.
+- Continue from the last opened lesson.
+- Retain completion after refreshing the browser.
+
+### **Workspace**
+
+- Create Python files.
+- Save changes.
+- Rename files.
+- Delete files.
+- Import `.py` files.
+- Download valid `.py` files.
+- Retain saved files after refresh.
+
+### **Dashboard and progress**
+
+- Show actual completed lesson count.
+- Show actual solved challenge count.
+- Show actual submission count.
+- Calculate streak from actual activity.
+- Show an empty state for new users.
+- Never show randomly generated statistics.
+
+### **Design and deployment**
+
+- Light theme works.
+- Dark theme works.
+- Theme preference persists.
+- Responsive layout works.
+- Direct URL navigation works on Netlify.
+- No missing runtime assets.
+- No critical console errors.
+
+## **23. Risks and mitigation**
+
+| Risk                              | Mitigation                                              |
+| --------------------------------- | ------------------------------------------------------- |
+| Pyodide takes time to load        | Lazy-load runtime and show loading state                |
+| Infinite loops                    | Terminate worker from main thread                       |
+| Unsupported Python packages       | Document package compatibility                          |
+| Browser storage cleared           | Explain local-only persistence and provide file export  |
+| Incorrect static test cases       | Validate against reference solutions before release     |
+| Users inspect test cases          | Treat tests as learning/practice, not secure assessment |
+| Large curriculum affects loading  | Lazy-load content                                       |
+| Runtime assets fail in production | Test deployment paths and caching                       |
+| Users lose unsaved code           | Autosave drafts locally and warn before reset           |
+
+## **24. First release content requirements**
+
+A platform with empty lesson pages and only a few sample coding questions should not be presented as a complete Python learning product.
+
+Suggested initial content target:
+
+| Content                       | Initial target |
+| ----------------------------- | -------------- |
+| Curriculum levels             | 8              |
+| Learning modules              | 30+            |
+| Detailed lessons              | 100+           |
+| Runnable examples             | 100+           |
+| DSA problems                  | 100            |
+| Debugging exercises           | 30             |
+| Difficulty levels             | 3              |
+| Static test cases per problem | 5–10           |
+
+These are content targets, not existing content.
+
+Every problem and test case should be reviewed. Correctness is more important than reaching the target number quickly.
+
+## **25. Final product definition**
+
+**PythonLab**
+
+Learn. Code. Debug. Master.
+
+Frontend-only
+
+**Final product capabilities**
+
+- Complete Python learning platform.
+- Real browser-based Python execution.
+- Monaco coding playground.
+- Static DSA coding challenges.
+- Static local test-case evaluation.
+- Interactive debugging exercises.
+- Local Python workspace.
+- Persistent learning progress.
+- Light and dark themes.
+- Netlify deployment.
+
+  Backend / API server
+
+  **Not required**
+
+  Coding tests
+
+  **Static frontend data**
+
+  Python execution
+
+  **Pyodide + Web Worker**
+
+  User data
+
+  **Browser-local storage**
+
+  Hosting
+
+  **Netlify**
+
+## **26. Most important implementation decisions**
+
+I recommend keeping these five rules fixed throughout development:
+
+1. **One Python engine:** Playground, lessons, debugging, and DSA must all use the same execution engine.
+2. **Static coding tests:** Every problem and expected result must be maintained in source-controlled frontend data.
+3. **Real execution:** Never simulate Python output or display hardcoded successful test results.
+4. **Local persistence:** User files, progress, and submissions must use IndexedDB/LocalStorage, not fake API calls.
+5. **No backend dependency:** Every core feature must work without a custom backend.
+
+**My implementation recommendation:** Start with the Python execution engine and validate it before building the full learning experience. If Python execution, input handling, timeouts, and test evaluation are reliable, the remaining modules can be built around that foundation.
+
+This PRD is the functional and technical baseline for development. The working product name is PythonLab; it can be changed later without changing the architecture.
