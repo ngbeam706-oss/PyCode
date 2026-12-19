@@ -10,10 +10,13 @@ import {
   FileCode2,
   Trash2,
   Sparkles,
+  Trophy,
+  Compass,
 } from 'lucide-react';
 import { getProgressSummary } from '../services/progressService';
 import { deleteFile } from '../services/workspaceService';
 import { useToast } from '../hooks/useToast';
+import { PageHero } from '../components/common/PageHero';
 import { Card, CardHeader, CardBody } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
@@ -37,7 +40,7 @@ export default function Dashboard() {
   if (!summary) {
     return (
       <div className="d-flex justify-content-center py-5">
-        <Loader label="Loading dashboard..." />
+        <Loader label="Loading your learning studio..." />
       </div>
     );
   }
@@ -50,26 +53,20 @@ export default function Dashboard() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      {/* A. Welcome Section */}
-      <Card>
-        <CardBody className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div>
-            <div className="d-flex align-items-center gap-2 mb-1">
-              <Badge variant="primary">{summary.learningLevel}</Badge>
-              <span className="text-muted-custom" style={{ fontSize: '0.82rem' }}>
-                Learn. Code. Debug. Master.
-              </span>
-            </div>
-            <h2 className="mb-1" style={{ fontSize: '1.45rem', fontWeight: 700 }}>
-              Welcome to PythonLab
-            </h2>
-            <p className="mb-0 text-muted-custom" style={{ fontSize: '0.92rem' }}>
-              Practice real Python in your browser with interactive lessons, DSA challenges, and debugging labs.
-            </p>
-          </div>
-          <div className="d-flex gap-2">
+      {/* A. Playful Modern Hero */}
+      <PageHero
+        tone="indigo"
+        eyebrow={`${summary.learningLevel} · Learn. Code. Debug. Master.`}
+        eyebrowIcon={Sparkles}
+        title="Welcome back to PythonLab"
+        subtitle="Master Python step-by-step with 102 interactive lessons, 100 local DSA challenges, and 30 real-traceback debugging labs—right in your browser."
+        mascotSrc="/assets/illustrations/hero-mascot.jpg"
+        mascotAlt="PythonLab friendly coding mascot waving next to a code editor"
+        actions={
+          <>
             <Button
               variant="primary"
+              size="lg"
               onClick={() =>
                 navigate(
                   summary.lastOpenedLesson?.id
@@ -79,17 +76,17 @@ export default function Dashboard() {
               }
             >
               <span>{summary.lastOpenedLesson ? 'Continue Learning' : 'Start Learning'}</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={16} />
             </Button>
-            <Button variant="secondary" onClick={() => navigate('/playground')}>
-              <TerminalSquare size={15} />
-              <span>Playground</span>
+            <Button variant="secondary" size="lg" onClick={() => navigate('/playground')}>
+              <TerminalSquare size={16} />
+              <span>Open Playground</span>
             </Button>
-          </div>
-        </CardBody>
-      </Card>
+          </>
+        }
+      />
 
-      {/* B. Learning Overview */}
+      {/* B. Modern Stat Tiles */}
       <div className="row g-3">
         {[
           {
@@ -97,52 +94,49 @@ export default function Dashboard() {
             value: `${summary.lessonsCompleted} / ${summary.totalLessons}`,
             icon: BookOpen,
             color: 'var(--color-primary)',
+            bg: 'var(--color-primary-soft)',
           },
           {
             label: 'Problems Solved',
             value: `${summary.problemsSolved} / ${summary.totalProblems}`,
             icon: Code2,
             color: 'var(--color-success)',
+            bg: 'var(--color-success-soft)',
           },
           {
             label: 'Coding Attempts',
             value: summary.totalSubmissions,
             icon: Target,
             color: 'var(--color-info)',
+            bg: 'var(--color-info-soft)',
           },
           {
             label: 'Learning Streak',
             value: `${summary.streakDays} day${summary.streakDays === 1 ? '' : 's'}`,
             icon: Flame,
             color: 'var(--color-warning)',
+            bg: 'var(--color-warning-soft)',
           },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className="col-6 col-lg-3">
-              <Card className="h-100">
-                <CardBody className="d-flex align-items-center gap-3">
-                  <div
-                    className="d-flex align-items-center justify-content-center"
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: '10px',
-                      backgroundColor: 'var(--color-surface-subtle)',
-                      color: stat.color,
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Icon size={20} />
+            <div key={stat.label} className="col-6 col-xl-3">
+              <div className="pl-stat-card h-100">
+                <div
+                  className="pl-stat-icon"
+                  style={{ backgroundColor: stat.bg, color: stat.color }}
+                >
+                  <Icon size={22} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-muted-custom text-truncate" style={{ fontSize: '0.8rem', fontWeight: 500 }}>
+                    {stat.label}
                   </div>
-                  <div>
-                    <div className="text-muted-custom" style={{ fontSize: '0.8rem' }}>
-                      {stat.label}
-                    </div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{stat.value}</div>
+                  <div className="font-display" style={{ fontSize: '1.3rem', fontWeight: 800 }}>
+                    {stat.value}
                   </div>
-                </CardBody>
-              </Card>
+                </div>
+              </div>
             </div>
           );
         })}
@@ -154,7 +148,7 @@ export default function Dashboard() {
             value={summary.lessonsCompleted}
             max={summary.totalLessons}
             variant="success"
-            label={`Curriculum Completion (${summary.completionPct}%)`}
+            label={`Curriculum Journey (${summary.completionPct}% complete)`}
           />
         </CardBody>
       </Card>
@@ -162,15 +156,18 @@ export default function Dashboard() {
       {/* C. Continue Learning & D. Daily Challenge */}
       <div className="row g-3">
         <div className="col-12 col-lg-6">
-          <Card className="h-100">
+          <Card className="h-100 pl-card-interactive">
             <CardHeader>
-              <span style={{ fontWeight: 600 }}>Continue Learning</span>
+              <span className="d-inline-flex align-items-center gap-2" style={{ fontWeight: 700 }}>
+                <Compass size={17} style={{ color: 'var(--color-primary)' }} />
+                Continue Learning
+              </span>
             </CardHeader>
             <CardBody className="d-flex flex-column justify-content-between gap-3">
               {summary.lastOpenedLesson ? (
                 <>
                   <div>
-                    <div className="d-flex align-items-center gap-2 mb-1">
+                    <div className="d-flex align-items-center gap-2 mb-2">
                       <Badge variant="neutral">{summary.lastOpenedLesson.topic}</Badge>
                       <Badge
                         variant={
@@ -184,28 +181,36 @@ export default function Dashboard() {
                           : 'In Progress'}
                       </Badge>
                     </div>
-                    <h5 className="mb-1" style={{ fontWeight: 600 }}>
+                    <h5 className="mb-1" style={{ fontWeight: 700 }}>
                       {summary.lastOpenedLesson.title}
                     </h5>
+                    <p className="mb-0 text-muted-custom" style={{ fontSize: '0.88rem' }}>
+                      Pick up right where you left off with interactive examples.
+                    </p>
                   </div>
                   <div>
                     <Link
                       to={`/learn/${summary.lastOpenedLesson.id}`}
                       className="pl-btn pl-btn-primary pl-btn-sm"
                     >
-                      <span>Continue Lesson</span>
+                      <span>Resume Lesson</span>
                       <ArrowRight size={14} />
                     </Link>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="mb-0 text-muted-custom" style={{ fontSize: '0.9rem' }}>
-                    You have not opened a lesson yet. Start with Python Foundations!
-                  </p>
+                  <div>
+                    <h5 className="mb-1" style={{ fontWeight: 700 }}>
+                      Ready for Lesson 1?
+                    </h5>
+                    <p className="mb-0 text-muted-custom" style={{ fontSize: '0.9rem' }}>
+                      Start with Python Foundations and run your first live Python script in seconds.
+                    </p>
+                  </div>
                   <div>
                     <Link to="/learn" className="pl-btn pl-btn-primary pl-btn-sm">
-                      <span>Start Learning</span>
+                      <span>Explore Curriculum</span>
                       <ArrowRight size={14} />
                     </Link>
                   </div>
@@ -216,24 +221,37 @@ export default function Dashboard() {
         </div>
 
         <div className="col-12 col-lg-6">
-          <Card className="h-100">
+          <Card className="h-100 pl-card-interactive">
             <CardHeader>
-              <span style={{ fontWeight: 600 }}>Daily Coding Challenge</span>
+              <span className="d-inline-flex align-items-center gap-2" style={{ fontWeight: 700 }}>
+                <Trophy size={17} style={{ color: 'var(--color-warning)' }} />
+                Daily Coding Challenge
+              </span>
               {summary.dailyChallenge && (
-                <Badge variant="warning">{summary.dailyChallenge.difficulty}</Badge>
+                <Badge
+                  variant={
+                    summary.dailyChallenge.difficulty === 'Easy'
+                      ? 'success'
+                      : summary.dailyChallenge.difficulty === 'Medium'
+                      ? 'warning'
+                      : 'error'
+                  }
+                >
+                  {summary.dailyChallenge.difficulty}
+                </Badge>
               )}
             </CardHeader>
             <CardBody className="d-flex flex-column justify-content-between gap-3">
               {summary.dailyChallenge && (
                 <>
                   <div>
-                    <Badge variant="neutral" className="mb-1">
+                    <Badge variant="neutral" className="mb-2">
                       {summary.dailyChallenge.category}
                     </Badge>
-                    <h5 className="mb-1" style={{ fontWeight: 600 }}>
+                    <h5 className="mb-1" style={{ fontWeight: 700 }}>
                       {summary.dailyChallenge.title}
                     </h5>
-                    <p className="mb-0 text-muted-custom" style={{ fontSize: '0.86rem' }}>
+                    <p className="mb-0 text-muted-custom" style={{ fontSize: '0.88rem' }}>
                       {summary.dailyChallenge.description}
                     </p>
                   </div>
@@ -242,7 +260,7 @@ export default function Dashboard() {
                       to={`/dsa/${summary.dailyChallenge.id}`}
                       className="pl-btn pl-btn-secondary pl-btn-sm"
                     >
-                      <span>Solve Challenge</span>
+                      <span>Solve Today’s Challenge</span>
                       <ArrowRight size={14} />
                     </Link>
                   </div>
@@ -258,16 +276,28 @@ export default function Dashboard() {
         <div className="col-12 col-lg-6">
           <Card className="h-100">
             <CardHeader>
-              <span style={{ fontWeight: 600 }}>Recent Programs</span>
-              <Link to="/workspace" style={{ fontSize: '0.84rem' }}>
+              <span style={{ fontWeight: 700 }}>Recent Programs</span>
+              <Link to="/workspace" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
                 View all
               </Link>
             </CardHeader>
             <CardBody>
               {summary.recentFiles.length === 0 ? (
-                <p className="mb-0 text-muted-custom" style={{ fontSize: '0.88rem' }}>
-                  No saved programs yet. Save a script from the Code Playground or My Workspace.
-                </p>
+                <div className="d-flex align-items-center gap-3 py-2">
+                  <img
+                    src="/assets/illustrations/hero-mascot.jpg"
+                    alt=""
+                    width="58"
+                    height="58"
+                    style={{ borderRadius: 14, objectFit: 'cover', border: '1px solid var(--color-border)' }}
+                  />
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>No saved programs yet</div>
+                    <div className="text-muted-custom" style={{ fontSize: '0.84rem' }}>
+                      Write a script in the Playground and click Save to keep it here.
+                    </div>
+                  </div>
+                </div>
               ) : (
                 <div className="d-flex flex-column gap-2">
                   {summary.recentFiles.map((file) => (
@@ -315,7 +345,7 @@ export default function Dashboard() {
         <div className="col-12 col-lg-6">
           <Card className="h-100">
             <CardHeader>
-              <span style={{ fontWeight: 600 }}>Recommended Next Steps</span>
+              <span style={{ fontWeight: 700 }}>Recommended Next Steps</span>
               <Sparkles size={16} style={{ color: 'var(--color-primary)' }} />
             </CardHeader>
             <CardBody className="d-flex flex-column gap-3">
@@ -325,13 +355,14 @@ export default function Dashboard() {
                   style={{
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--color-surface-subtle)',
                   }}
                 >
                   <div>
-                    <div className="text-muted-custom" style={{ fontSize: '0.76rem' }}>
+                    <div className="text-muted-custom" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
                       Next Incomplete Lesson
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.93rem' }}>
                       {summary.nextIncompleteLesson.title}
                     </div>
                   </div>
@@ -350,13 +381,14 @@ export default function Dashboard() {
                   style={{
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--color-surface-subtle)',
                   }}
                 >
                   <div>
-                    <div className="text-muted-custom" style={{ fontSize: '0.76rem' }}>
+                    <div className="text-muted-custom" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
                       Suggested DSA Problem ({summary.unattemptedProblem.category})
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.93rem' }}>
                       {summary.unattemptedProblem.title}
                     </div>
                   </div>

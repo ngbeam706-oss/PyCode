@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Circle, Clock, Search, ChevronRight } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, Search, ChevronRight, Trophy } from 'lucide-react';
 import { ALL_PROBLEMS, DSA_CATEGORIES } from '../data/exercises';
 import { getChallengeProgressMap } from '../services/challengeService';
+import { PageHero } from '../components/common/PageHero';
 import { Card, CardBody } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 
@@ -48,31 +49,41 @@ export default function DSAPractice() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div>
-          <h2 className="mb-1" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-            DSA Practice
-          </h2>
-          <p className="mb-0 text-muted-custom" style={{ fontSize: '0.9rem' }}>
-            Solve static coding challenges evaluated locally in your browser.
-          </p>
-        </div>
-        <Badge variant="primary">
-          {solvedCount} / {ALL_PROBLEMS.length} Solved
-        </Badge>
+      <PageHero
+        tone="amber"
+        eyebrow={`${solvedCount} / ${ALL_PROBLEMS.length} Solved · 15 Categories`}
+        eyebrowIcon={Trophy}
+        title="DSA Practice Arena"
+        subtitle="Sharpen algorithmic problem-solving with 100 curated coding challenges and 500 instant local test cases across Easy, Medium, and Hard tiers."
+        mascotSrc="/assets/illustrations/dsa-mascot.jpg"
+        mascotAlt="PythonLab mascot holding a golden trophy next to algorithm nodes"
+      />
+
+      {/* Difficulty Quick Pills */}
+      <div className="d-flex flex-wrap align-items-center gap-2">
+        {['All', 'Easy', 'Medium', 'Hard'].map((diff) => (
+          <button
+            key={diff}
+            type="button"
+            className={`pl-pill-btn ${difficulty === diff ? 'active' : ''}`}
+            onClick={() => setDifficulty(diff)}
+          >
+            {diff === 'All' ? 'All Difficulties' : diff}
+          </button>
+        ))}
       </div>
 
       {/* Filters */}
       <Card>
         <CardBody>
           <div className="row g-2">
-            <div className="col-12 col-md-4">
+            <div className="col-12 col-md-5">
               <div className="position-relative">
                 <Search
                   size={15}
                   style={{
                     position: 'absolute',
-                    left: 10,
+                    left: 11,
                     top: '50%',
                     transform: 'translateY(-50%)',
                     color: 'var(--color-muted)',
@@ -81,14 +92,14 @@ export default function DSAPractice() {
                 <input
                   type="search"
                   className="pl-input"
-                  style={{ paddingLeft: 32 }}
-                  placeholder="Search problems..."
+                  style={{ paddingLeft: 34 }}
+                  placeholder="Search 100 DSA problems..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
             </div>
-            <div className="col-6 col-md-3">
+            <div className="col-6 col-md-4">
               <select
                 className="pl-select"
                 value={category}
@@ -97,25 +108,12 @@ export default function DSAPractice() {
               >
                 {DSA_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat === 'All' ? 'All Categories' : cat}
+                    {cat === 'All' ? 'All 15 Categories' : cat}
                   </option>
                 ))}
               </select>
             </div>
-            <div className="col-6 col-md-2">
-              <select
-                className="pl-select"
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                aria-label="Filter by difficulty"
-              >
-                <option value="All">All Levels</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
-            </div>
-            <div className="col-12 col-md-3">
+            <div className="col-6 col-md-3">
               <select
                 className="pl-select"
                 value={statusFilter}
@@ -139,10 +137,10 @@ export default function DSAPractice() {
             <thead>
               <tr style={{ borderColor: 'var(--color-border)', fontSize: '0.82rem' }}>
                 <th className="px-3 py-3">Status</th>
-                <th className="py-3">Problem</th>
+                <th className="py-3">Problem ({filtered.length})</th>
                 <th className="py-3">Category</th>
                 <th className="py-3">Difficulty</th>
-                <th className="py-3">Tests</th>
+                <th className="py-3 d-none d-sm-table-cell">Tests</th>
                 <th className="px-3 py-3 text-end">Action</th>
               </tr>
             </thead>
@@ -186,7 +184,7 @@ export default function DSAPractice() {
                           {p.difficulty}
                         </Badge>
                       </td>
-                      <td className="text-muted-custom" style={{ fontSize: '0.84rem' }}>
+                      <td className="text-muted-custom d-none d-sm-table-cell" style={{ fontSize: '0.84rem' }}>
                         {p.testCases.length} local tests
                       </td>
                       <td className="px-3 text-end">

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Square, RotateCcw, Lightbulb, Eye, CheckCircle2 } from 'lucide-react';
+import { Play, Square, RotateCcw, Lightbulb, Eye, CheckCircle2, Bug } from 'lucide-react';
 import { DEBUGGING_CATEGORIES, DEBUGGING_EXERCISES } from '../data/debugging/exercises';
 import { usePythonRunner } from '../hooks/usePythonRunner';
 import { useToast } from '../hooks/useToast';
 import { recordActivity } from '../services/database';
+import { PageHero } from '../components/common/PageHero';
 import { Card, CardHeader, CardBody } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
@@ -66,46 +67,46 @@ export default function DebuggingLab() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div>
-          <h2 className="mb-1" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-            Debugging Lab
-          </h2>
-          <p className="mb-0 text-muted-custom" style={{ fontSize: '0.9rem' }}>
-            Diagnose real Python tracebacks and fix common bugs across 12 error categories.
-          </p>
-        </div>
-
-        <div style={{ minWidth: 220 }}>
-          <select
-            className="pl-select"
-            aria-label="Filter by error category"
-            value={category}
-            onChange={(e) => {
-              const nextCat = e.target.value;
-              setCategory(nextCat);
-              const first =
-                nextCat === 'All'
-                  ? DEBUGGING_EXERCISES[0]
-                  : DEBUGGING_EXERCISES.find((ex) => ex.category === nextCat);
-              if (first) setSelectedId(first.id);
-            }}
-          >
-            {DEBUGGING_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat === 'All' ? 'All 12 Error Categories' : cat}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <PageHero
+        tone="coral"
+        eyebrow={`${DEBUGGING_EXERCISES.length} Bug Hunts · 12 Error Categories`}
+        eyebrowIcon={Bug}
+        title="Debugging Detective Lab"
+        subtitle="Inspect real Python tracebacks, predict tricky outputs, and squash classic bugs from SyntaxErrors to mutable default arguments."
+        mascotSrc="/assets/illustrations/debug-mascot.jpg"
+        mascotAlt="PythonLab mascot inspecting a friendly mechanical ladybug with a magnifying glass"
+        actions={
+          <div style={{ minWidth: 230 }}>
+            <select
+              className="pl-select"
+              aria-label="Filter by error category"
+              value={category}
+              onChange={(e) => {
+                const nextCat = e.target.value;
+                setCategory(nextCat);
+                const first =
+                  nextCat === 'All'
+                    ? DEBUGGING_EXERCISES[0]
+                    : DEBUGGING_EXERCISES.find((ex) => ex.category === nextCat);
+                if (first) setSelectedId(first.id);
+              }}
+            >
+              {DEBUGGING_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat === 'All' ? 'All 12 Error Categories' : cat}
+                </option>
+              ))}
+            </select>
+          </div>
+        }
+      />
 
       <div className="row g-3">
         {/* Left Exercise List */}
         <div className="col-12 col-lg-4">
           <Card>
             <CardHeader>
-              <span style={{ fontWeight: 600 }}>Exercises ({visibleExercises.length})</span>
+              <span style={{ fontWeight: 700 }}>Exercises ({visibleExercises.length})</span>
             </CardHeader>
             <div className="list-group list-group-flush" style={{ maxHeight: 560, overflowY: 'auto' }}>
               {visibleExercises.map((ex) => {
@@ -148,7 +149,7 @@ export default function DebuggingLab() {
             <CardHeader>
               <div>
                 <div className="d-flex align-items-center gap-2 flex-wrap">
-                  <h3 className="mb-0" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
+                  <h3 className="mb-0" style={{ fontSize: '1.08rem', fontWeight: 700 }}>
                     {exercise.title}
                   </h3>
                   <Badge variant="primary">{exercise.category}</Badge>

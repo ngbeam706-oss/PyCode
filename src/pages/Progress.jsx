@@ -8,10 +8,11 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts';
-import { Trash2, CheckCircle2, Clock } from 'lucide-react';
+import { Trash2, CheckCircle2, Clock, BookOpen, Trophy, Target, BarChart3 } from 'lucide-react';
 import { getProgressSummary } from '../services/progressService';
 import { resetAllProgress } from '../services/database';
 import { useToast } from '../hooks/useToast';
+import { PageHero } from '../components/common/PageHero';
 import { Card, CardHeader, CardBody } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
@@ -50,40 +51,49 @@ export default function Progress() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div>
-          <h2 className="mb-1" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-            My Progress
-          </h2>
-          <p className="mb-0 text-muted-custom" style={{ fontSize: '0.9rem' }}>
-            Real learning analytics recorded locally in your browser.
-          </p>
-        </div>
-        <Button variant="danger" size="sm" onClick={() => setShowResetModal(true)}>
-          <Trash2 size={14} />
-          <span>Reset Progress</span>
-        </Button>
-      </div>
+      <PageHero
+        tone="mint"
+        eyebrow={`${summary.streakDays} Day Streak · ${summary.learningLevel}`}
+        eyebrowIcon={BarChart3}
+        title="My Learning Progress"
+        subtitle="Track real curriculum completion, DSA accuracy, weekly coding streaks, and estimated practice time—100% locally computed."
+        mascotSrc="/assets/illustrations/dsa-mascot.jpg"
+        mascotAlt="PythonLab mascot holding a trophy"
+        actions={
+          <Button variant="danger" size="sm" onClick={() => setShowResetModal(true)}>
+            <Trash2 size={14} />
+            <span>Reset Progress</span>
+          </Button>
+        }
+      />
 
       {/* Top Metrics */}
       <div className="row g-3">
         {[
-          { label: 'Lessons Completed', value: `${summary.lessonsCompleted} / ${summary.totalLessons}` },
-          { label: 'Challenges Solved', value: `${summary.problemsSolved} / ${summary.totalProblems}` },
-          { label: 'Test Accuracy', value: `${summary.accuracyPct}%` },
-          { label: 'Est. Time Spent', value: `${summary.estimatedMinutes} min` },
-        ].map((m) => (
-          <div key={m.label} className="col-6 col-lg-3">
-            <Card>
-              <CardBody>
-                <div className="text-muted-custom" style={{ fontSize: '0.8rem' }}>
-                  {m.label}
+          { label: 'Lessons Completed', value: `${summary.lessonsCompleted} / ${summary.totalLessons}`, icon: BookOpen, color: 'var(--color-primary)', bg: 'var(--color-primary-soft)' },
+          { label: 'Challenges Solved', value: `${summary.problemsSolved} / ${summary.totalProblems}`, icon: Trophy, color: 'var(--color-success)', bg: 'var(--color-success-soft)' },
+          { label: 'Test Accuracy', value: `${summary.accuracyPct}%`, icon: Target, color: 'var(--color-info)', bg: 'var(--color-info-soft)' },
+          { label: 'Est. Time Spent', value: `${summary.estimatedMinutes} min`, icon: Clock, color: 'var(--color-warning)', bg: 'var(--color-warning-soft)' },
+        ].map((m) => {
+          const Icon = m.icon;
+          return (
+            <div key={m.label} className="col-6 col-xl-3">
+              <div className="pl-stat-card h-100">
+                <div className="pl-stat-icon" style={{ backgroundColor: m.bg, color: m.color }}>
+                  <Icon size={21} />
                 </div>
-                <div style={{ fontSize: '1.35rem', fontWeight: 700 }}>{m.value}</div>
-              </CardBody>
-            </Card>
-          </div>
-        ))}
+                <div>
+                  <div className="text-muted-custom" style={{ fontSize: '0.8rem', fontWeight: 500 }}>
+                    {m.label}
+                  </div>
+                  <div className="font-display" style={{ fontSize: '1.3rem', fontWeight: 800 }}>
+                    {m.value}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Charts */}

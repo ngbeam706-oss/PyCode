@@ -85,9 +85,18 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
         </nav>
 
         {!collapsed && (
-          <div className="sidebar-footer">
-            <div style={{ fontWeight: 600, color: 'var(--color-text)' }}>Local-First Runtime</div>
-            <div>Data saved in your browser</div>
+          <div className="sidebar-footer d-flex align-items-center gap-2">
+            <img
+              src="/assets/illustrations/hero-mascot.jpg"
+              alt=""
+              width="34"
+              height="34"
+              style={{ borderRadius: 10, objectFit: 'cover', border: '1px solid var(--color-border)', flexShrink: 0 }}
+            />
+            <div className="min-w-0">
+              <div style={{ fontWeight: 700, color: 'var(--color-text)' }}>Local-First Runtime</div>
+              <div className="text-truncate">Pyodide · IndexedDB</div>
+            </div>
           </div>
         )}
       </aside>

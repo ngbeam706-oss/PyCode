@@ -22,6 +22,7 @@ import {
 } from '../services/workspaceService';
 import { useToast } from '../hooks/useToast';
 import { Card, CardBody } from '../components/common/Card';
+import { PageHero } from '../components/common/PageHero';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import { EmptyState } from '../components/common/EmptyState';
@@ -119,35 +120,35 @@ export default function Workspace() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div>
-          <h2 className="mb-1" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-            My Workspace
-          </h2>
-          <p className="mb-0 text-muted-custom" style={{ fontSize: '0.9rem' }}>
-            Manage your browser-local Python programs stored in IndexedDB.
-          </p>
-        </div>
-
-        <div className="d-flex flex-wrap gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".py,text/x-python"
-            multiple
-            className="d-none"
-            onChange={handleImport}
-          />
-          <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
-            <Upload size={15} />
-            <span>Import .py</span>
-          </Button>
-          <Button variant="primary" onClick={() => setShowCreateModal(true)}>
-            <Plus size={15} />
-            <span>New File</span>
-          </Button>
-        </div>
-      </div>
+      <PageHero
+        tone="indigo"
+        eyebrow={`${files.length} Saved Script${files.length === 1 ? '' : 's'} · IndexedDB`}
+        eyebrowIcon={FolderCode}
+        title="My Python Workspace"
+        subtitle="Create, organize, import, and export your local Python scripts. Everything stays safely in your browser’s IndexedDB."
+        mascotSrc="/assets/illustrations/hero-mascot.jpg"
+        mascotAlt="PythonLab mascot next to code editor"
+        actions={
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".py,text/x-python"
+              multiple
+              className="d-none"
+              onChange={handleImport}
+            />
+            <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
+              <Upload size={15} />
+              <span>Import .py</span>
+            </Button>
+            <Button variant="primary" onClick={() => setShowCreateModal(true)}>
+              <Plus size={15} />
+              <span>New File</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Search & Sort */}
       <Card>
@@ -194,7 +195,8 @@ export default function Workspace() {
       <Card>
         {filtered.length === 0 ? (
           <EmptyState
-            icon={FolderCode}
+            imageSrc="/assets/illustrations/hero-mascot.jpg"
+            imageAlt="PythonLab mascot"
             title={files.length === 0 ? 'Your workspace is empty' : 'No matching files'}
             description={
               files.length === 0
