@@ -829,3 +829,142 @@ a:hover {
 .pl-spin {
   animation: pl-spin 0.85s linear infinite;
 }
+
+/* Interactive Lesson Detail Experience */
+.pl-lesson-jumpbar {
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 1010;
+  background-color: var(--color-surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.pl-objective-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.pl-objective-item:hover {
+  border-color: var(--color-primary);
+  transform: translateX(2px);
+}
+
+.pl-objective-item.checked {
+  background-color: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-text);
+}
+
+.pl-concept-step-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.pl-concept-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.pl-concept-step-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  transform: translateY(-2px);
+}
+
+.pl-concept-step-btn.active {
+  background: linear-gradient(135deg, var(--color-primary-soft), rgba(16, 185, 129, 0.08));
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.pl-concept-step-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.pl-concept-step-btn.active .pl-concept-step-icon {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.pl-concept-panel {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+  padding: 20px 22px;
+}
+
+.pl-example-card {
+  position: relative;
+  overflow: hidden;
+  border-top: 3px solid var(--color-primary);
+}
+
+.pl-example-card.accent-mint {
+  border-top-color: var(--color-accent);
+}
+
+.pl-pitfall-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-error-soft);
+  border: 1px solid var(--color-border);
+  font-size: 0.87rem;
+}
+
+.pl-celebration-banner {
+  background: var(--hero-gradient-mint);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
