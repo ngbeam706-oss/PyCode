@@ -1,10 +1,24 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Play, Square, RotateCcw, Lightbulb, Eye, CheckCircle2, Bug, Search } from 'lucide-react';
+import {
+  Play,
+  Square,
+  RotateCcw,
+  Lightbulb,
+  Eye,
+  CheckCircle2,
+  Bug,
+  Search,
+  BookOpen,
+  Wrench,
+  Clock,
+  ShieldCheck,
+} from 'lucide-react';
 import {
   DEBUGGING_CATEGORIES,
   DEBUGGING_DIFFICULTIES,
   DEBUGGING_EXERCISES,
 } from '../data/debugging/exercises';
+import { getExerciseLearningGuide } from '../data/debugging/debugGuide';
 import { usePythonRunner } from '../hooks/usePythonRunner';
 import { useToast } from '../hooks/useToast';
 import { recordActivity } from '../services/database';
@@ -14,6 +28,7 @@ import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { PythonEditor } from '../components/editor/PythonEditor';
 import { OutputConsole } from '../components/console/OutputConsole';
+import { CodeBreakdown } from '../components/challenges/CodeBreakdown';
 
 export default function DebuggingLab() {
   const { addToast } = useToast();
@@ -37,6 +52,7 @@ export default function DebuggingLab() {
   const [prediction, setPrediction] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  const [showLearnGuide, setShowLearnGuide] = useState(false);
   const [solvedIds, setSolvedIds] = useState({});
 
   const difficultyCounts = useMemo(() => {
@@ -62,6 +78,9 @@ export default function DebuggingLab() {
   const exercise =
     DEBUGGING_EXERCISES.find((e) => e.id === selectedId) || DEBUGGING_EXERCISES[0];
 
+  const learningGuide = useMemo(() => getExerciseLearningGuide(exercise), [exercise]);
+  const isSolved = Boolean(solvedIds[exercise.id]);
+
   const difficultyBadgeVariant = (diff) => {
     if (diff === 'Low') return 'success';
     if (diff === 'Medium') return 'warning';
@@ -73,6 +92,7 @@ export default function DebuggingLab() {
     setPrediction('');
     setShowHint(false);
     setShowSolution(false);
+    setShowLearnGuide(false);
     clearOutput();
   }, [selectedId]);
 
@@ -82,6 +102,7 @@ export default function DebuggingLab() {
     const expectedOut = (exercise.expectedOutput || '').trim();
     if (res.success && actualOut === expectedOut) {
       setSolvedIds((prev) => ({ ...prev, [exercise.id]: true }));
+      setShowLearnGuide(true);
       addToast('Fixed! Output matches expected behavior.', 'success');
       recordActivity({
         type: 'debug_solved',
@@ -312,7 +333,7 @@ export default function DebuggingLab() {
                 </pre>
               </div>
 
-              <div className="d-flex gap-2">
+              <div className="d-flex flex-wrap gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setShowHint((v) => !v)}>
                   <Lightbulb size={14} />
                   <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
@@ -320,6 +341,14 @@ export default function DebuggingLab() {
                 <Button variant="ghost" size="sm" onClick={() => setShowSolution((v) => !v)}>
                   <Eye size={14} />
                   <span>{showSolution ? 'Hide Solution' : 'Show Solution'}</span>
+                </Button>
+                <Button
+                  variant={showLearnGuide || isSolved ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => setShowLearnGuide((v) => !v)}
+                >
+                  <BookOpen size={14} />
+                  <span>{showLearnGuide ? 'Hide Learning Guide' : 'How & When It Is Used'}</span>
                 </Button>
               </div>
 
@@ -353,6 +382,116 @@ export default function DebuggingLab() {
                 </div>
               )}
 
+              {showLearnGuide && (
+                <div
+                  className="p-3 d-flex flex-column gap-3"
+                  style={{
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--color-surface-subtle)',
+                    border: '1px solid var(--color-border)',
+                    fontSize: '0.87rem',
+                  }}
+                >
+                  <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div className="d-flex align-items-center gap-2 fw-bold" style={{ fontSize: '0.95rem' }}>
+                      <BookOpen size={16} style={{ color: 'var(--color-primary)' }} />
+                      <span>Complete Learning Guide: {exercise.category}</span>
+                    </div>
+                    {isSolved && <Badge variant="success">Solved · Mastery Unlocked</Badge>}
+                  </div>
+
+                  {learningGuide.modeTip && (
+                    <div
+                      className="p-2 px-3"
+                      style={{
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'var(--color-primary-soft)',
+                      }}
+                    >
+                      <strong>Strategy ({exercise.mode}):</strong> {learningGuide.modeTip}
+                    </div>
+                  )}
+
+                  <div className="row g-2">
+                    <div className="col-12 col-md-6">
+                      <div
+                        className="p-3 h-100"
+                        style={{
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--color-surface)',
+                          border: '1px solid var(--color-border)',
+                        }}
+                      >
+                        <div className="d-flex align-items-center gap-2 fw-bold mb-1">
+                          <Bug size={15} style={{ color: 'var(--color-error)' }} />
+                          <span>Why It Happens</span>
+                        </div>
+                        <p className="mb-1">{learningGuide.whyItHappens}</p>
+                        <p className="mb-0 text-muted-custom" style={{ fontSize: '0.82rem' }}>
+                          {learningGuide.whatItMeans}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <div
+                        className="p-3 h-100"
+                        style={{
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--color-surface)',
+                          border: '1px solid var(--color-border)',
+                        }}
+                      >
+                        <div className="d-flex align-items-center gap-2 fw-bold mb-1">
+                          <Wrench size={15} style={{ color: 'var(--color-primary)' }} />
+                          <span>How It Is Used</span>
+                        </div>
+                        <p className="mb-0">{learningGuide.howUsed}</p>
+                      </div>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <div
+                        className="p-3 h-100"
+                        style={{
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--color-surface)',
+                          border: '1px solid var(--color-border)',
+                        }}
+                      >
+                        <div className="d-flex align-items-center gap-2 fw-bold mb-1">
+                          <Clock size={15} style={{ color: 'var(--color-warning)' }} />
+                          <span>When It Is Useful</span>
+                        </div>
+                        <p className="mb-1">{learningGuide.whenUseful}</p>
+                        <ul className="mb-0 ps-3" style={{ fontSize: '0.82rem' }}>
+                          {learningGuide.realWorldExamples.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <div
+                        className="p-3 h-100"
+                        style={{
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--color-surface)',
+                          border: '1px solid var(--color-border)',
+                        }}
+                      >
+                        <div className="d-flex align-items-center gap-2 fw-bold mb-1">
+                          <ShieldCheck size={15} style={{ color: 'var(--color-success)' }} />
+                          <span>How to Prevent It</span>
+                        </div>
+                        <p className="mb-0">{learningGuide.preventionTip}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <PythonEditor
                 value={code}
                 onChange={setCode}
@@ -372,6 +511,14 @@ export default function DebuggingLab() {
             showInputTab={false}
             minHeight={140}
           />
+
+          {(isSolved || showSolution || showLearnGuide) && (
+            <CodeBreakdown
+              problem={{ ...exercise, topic: exercise.category }}
+              userCode={code}
+              isAccepted={isSolved}
+            />
+          )}
         </div>
       </div>
     </div>
