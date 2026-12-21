@@ -15,13 +15,14 @@ import {
 import { getProblemById } from '../data/exercises';
 import { evaluateDsaSubmission, stopPythonExecution } from '../engine/executionController';
 import { EXECUTION_STATUS } from '../engine/pyodideLoader';
-import { getProblemSubmissions, recordSubmission } from '../services/challengeService';
+import { getProblemSubmissions, recordSubmission, getChallengeProgressMap } from '../services/challengeService';
 import { useToast } from '../hooks/useToast';
 import { Card, CardHeader, CardBody } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Tabs } from '../components/common/Tabs';
 import { PythonEditor } from '../components/editor/PythonEditor';
+import { CodeBreakdown } from '../components/challenges/CodeBreakdown';
 
 export default function ProblemDetail() {
   const { problemId } = useParams();
@@ -37,13 +38,20 @@ export default function ProblemDetail() {
   const [runMode, setRunMode] = useState(null); // 'sample' | 'submit'
   const [submissions, setSubmissions] = useState([]);
   const [showSolution, setShowSolution] = useState(false);
+  const [isSolved, setIsSolved] = useState(false);
 
   useEffect(() => {
     if (!problem) return;
     setCode(problem.starterCode);
     setEvalResult(null);
     setShowSolution(false);
-    getProblemSubmissions(problem.id).then(setSubmissions);
+    Promise.all([
+      getProblemSubmissions(problem.id),
+      getChallengeProgressMap(),
+    ]).then(([subs, progMap]) => {
+      setSubmissions(subs);
+      setIsSolved(progMap[problem.id]?.status === 'solved');
+    });
   }, [problemId]);
 
   if (!problem) {
@@ -100,7 +108,8 @@ export default function ProblemDetail() {
     setSubmissions((prev) => [sub, ...prev]);
 
     if (sub.status === 'accepted') {
-      addToast(`Accepted! All ${totalCount}/${totalCount} local practice tests passed.`, 'success');
+      setIsSolved(true);
+      addToast(`Accepted! All ${totalCount}/${totalCount} local practice tests passed. Scroll down for Code Structure & Keyword Breakdown!`, 'success');
     } else {
       addToast(`${passedCount}/${totalCount} local practice tests passed.`, 'warning');
     }
@@ -420,6 +429,15 @@ export default function ProblemDetail() {
           </Card>
         </div>
       </div>
+
+      {/* Interactive Code Structure & Keyword Breakdown (unlocked after completion or solution reveal) */}
+      {(isSolved || showSolution || (evalResult?.success && runMode === 'submit')) && (
+        <CodeBreakdown
+          problem={problem}
+          userCode={code}
+          isAccepted={isSolved || (evalResult?.success && runMode === 'submit')}
+        />
+      )}
     </div>
   );
 }
