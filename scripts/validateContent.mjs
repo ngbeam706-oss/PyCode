@@ -69,6 +69,8 @@ for (const p of ALL_PROBLEMS) {
 
 // 3. Validate Debugging Exercises
 const debugIds = new Set();
+const validDebugDifficulties = new Set(['Low', 'Medium', 'Hard']);
+const debugDifficultyCounts = { Low: 0, Medium: 0, Hard: 0 };
 for (const d of DEBUGGING_EXERCISES) {
   assert(!debugIds.has(d.id), `Duplicate debugging ID: ${d.id}`);
   debugIds.add(d.id);
@@ -76,6 +78,14 @@ for (const d of DEBUGGING_EXERCISES) {
     DEBUGGING_CATEGORIES.includes(d.category),
     `Debug exercise ${d.id} has invalid category: ${d.category}`
   );
+  assert(
+    validDebugDifficulties.has(d.difficulty),
+    `Debug exercise ${d.id} has invalid difficulty: ${d.difficulty}`
+  );
+  if (validDebugDifficulties.has(d.difficulty)) {
+    debugDifficultyCounts[d.difficulty] += 1;
+  }
+  assert(d.expectedOutput !== undefined, `Debug exercise ${d.id} missing expectedOutput`);
   assert(Boolean(d.buggyCode), `Debug exercise ${d.id} missing buggyCode`);
   assert(Boolean(d.solution), `Debug exercise ${d.id} missing solution`);
 }

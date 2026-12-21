@@ -1,6 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Square, RotateCcw, Lightbulb, Eye, CheckCircle2, Bug } from 'lucide-react';
-import { DEBUGGING_CATEGORIES, DEBUGGING_EXERCISES } from '../data/debugging/exercises';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Play, Square, RotateCcw, Lightbulb, Eye, CheckCircle2, Bug, Search } from 'lucide-react';
+import {
+  DEBUGGING_CATEGORIES,
+  DEBUGGING_DIFFICULTIES,
+  DEBUGGING_EXERCISES,
+} from '../data/debugging/exercises';
 import { usePythonRunner } from '../hooks/usePythonRunner';
 import { useToast } from '../hooks/useToast';
 import { recordActivity } from '../services/database';
@@ -26,6 +30,8 @@ export default function DebuggingLab() {
   } = usePythonRunner();
 
   const [category, setCategory] = useState('All');
+  const [difficulty, setDifficulty] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState(DEBUGGING_EXERCISES[0].id);
   const [code, setCode] = useState(DEBUGGING_EXERCISES[0].buggyCode);
   const [prediction, setPrediction] = useState('');
@@ -33,13 +39,34 @@ export default function DebuggingLab() {
   const [showSolution, setShowSolution] = useState(false);
   const [solvedIds, setSolvedIds] = useState({});
 
-  const visibleExercises =
-    category === 'All'
-      ? DEBUGGING_EXERCISES
-      : DEBUGGING_EXERCISES.filter((e) => e.category === category);
+  const difficultyCounts = useMemo(() => {
+    const counts = { All: DEBUGGING_EXERCISES.length, Low: 0, Medium: 0, Hard: 0 };
+    for (const ex of DEBUGGING_EXERCISES) {
+      if (counts[ex.difficulty] !== undefined) counts[ex.difficulty] += 1;
+    }
+    return counts;
+  }, []);
+
+  const visibleExercises = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DEBUGGING_EXERCISES.filter((e) => {
+      if (category !== 'All' && e.category !== category) return false;
+      if (difficulty !== 'All' && e.difficulty !== difficulty) return false;
+      if (q && !e.title.toLowerCase().includes(q) && !e.category.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [category, difficulty, searchQuery]);
 
   const exercise =
     DEBUGGING_EXERCISES.find((e) => e.id === selectedId) || DEBUGGING_EXERCISES[0];
+
+  const difficultyBadgeVariant = (diff) => {
+    if (diff === 'Low') return 'success';
+    if (diff === 'Medium') return 'warning';
+    return 'error';
+  };
 
   useEffect(() => {
     setCode(exercise.buggyCode);
@@ -69,10 +96,10 @@ export default function DebuggingLab() {
     <div className="d-flex flex-column gap-4">
       <PageHero
         tone="coral"
-        eyebrow={`${DEBUGGING_EXERCISES.length} Bug Hunts · 12 Error Categories`}
+        eyebrow={`${DEBUGGING_EXERCISES.length} Bug Hunts · Low / Medium / Hard`}
         eyebrowIcon={Bug}
         title="Debugging Detective Lab"
-        subtitle="Inspect real Python tracebacks, predict tricky outputs, and squash classic bugs from SyntaxErrors to mutable default arguments."
+        subtitle="Inspect real Python tracebacks, predict tricky outputs, and squash classic bugs across Low, Medium, and Hard difficulty tiers."
         mascotSrc="/assets/illustrations/debug-mascot.jpg"
         mascotAlt="PythonLab mascot inspecting a friendly mechanical ladybug with a magnifying glass"
         actions={
@@ -84,10 +111,11 @@ export default function DebuggingLab() {
               onChange={(e) => {
                 const nextCat = e.target.value;
                 setCategory(nextCat);
-                const first =
-                  nextCat === 'All'
-                    ? DEBUGGING_EXERCISES[0]
-                    : DEBUGGING_EXERCISES.find((ex) => ex.category === nextCat);
+                const first = DEBUGGING_EXERCISES.find(
+                  (ex) =>
+                    (nextCat === 'All' || ex.category === nextCat) &&
+                    (difficulty === 'All' || ex.difficulty === difficulty)
+                );
                 if (first) setSelectedId(first.id);
               }}
             >
@@ -101,6 +129,74 @@ export default function DebuggingLab() {
         }
       />
 
+      {/* Difficulty Quick-Filter Pills + Search */}
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div className="d-flex flex-wrap gap-2" role="group" aria-label="Filter by difficulty">
+          {DEBUGGING_DIFFICULTIES.map((diff) => {
+            const active = difficulty === diff;
+            return (
+              <button
+                key={diff}
+                type="button"
+                onClick={() => {
+                  setDifficulty(diff);
+                  const first = DEBUGGING_EXERCISES.find(
+                    (ex) =>
+                      (category === 'All' || ex.category === category) &&
+                      (diff === 'All' || ex.difficulty === diff)
+                  );
+                  if (first) setSelectedId(first.id);
+                }}
+                className="btn btn-sm d-inline-flex align-items-center gap-2 px-3 py-2"
+                style={{
+                  borderRadius: 'var(--radius-full)',
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                  border: active
+                    ? '1.5px solid var(--color-primary)'
+                    : '1px solid var(--color-border)',
+                  backgroundColor: active ? 'var(--color-primary)' : 'var(--color-surface)',
+                  color: active ? '#fff' : 'var(--color-text)',
+                }}
+              >
+                <span>{diff}</span>
+                <span
+                  style={{
+                    fontSize: '0.75rem',
+                    opacity: active ? 0.92 : 0.7,
+                  }}
+                >
+                  {difficultyCounts[diff]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="position-relative" style={{ minWidth: 230, flex: '0 1 280px' }}>
+          <Search
+            size={15}
+            style={{
+              position: 'absolute',
+              left: 12,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--color-text-muted)',
+              pointerEvents: 'none',
+            }}
+          />
+          <input
+            type="search"
+            className="pl-input"
+            style={{ paddingLeft: 34 }}
+            placeholder="Search bug hunts..."
+            aria-label="Search debugging exercises"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+      </div>
+
       <div className="row g-3">
         {/* Left Exercise List */}
         <div className="col-12 col-lg-4">
@@ -109,36 +205,43 @@ export default function DebuggingLab() {
               <span style={{ fontWeight: 700 }}>Exercises ({visibleExercises.length})</span>
             </CardHeader>
             <div className="list-group list-group-flush" style={{ maxHeight: 560, overflowY: 'auto' }}>
-              {visibleExercises.map((ex) => {
-                const active = ex.id === exercise.id;
-                const isSolved = Boolean(solvedIds[ex.id]);
-                return (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    onClick={() => setSelectedId(ex.id)}
-                    className="list-group-item list-group-item-action text-start d-flex align-items-center justify-content-between gap-2 px-3 py-3"
-                    style={{
-                      backgroundColor: active ? 'var(--color-primary-soft)' : 'var(--color-surface)',
-                      color: 'var(--color-text)',
-                      borderColor: 'var(--color-border)',
-                    }}
-                  >
-                    <div className="min-w-0">
-                      <div className="fw-semibold text-truncate" style={{ fontSize: '0.9rem' }}>
-                        {ex.title}
+              {visibleExercises.length === 0 ? (
+                <div className="p-4 text-center" style={{ color: 'var(--color-text-muted)' }}>
+                  No exercises match your filters.
+                </div>
+              ) : (
+                visibleExercises.map((ex) => {
+                  const active = ex.id === exercise.id;
+                  const isSolved = Boolean(solvedIds[ex.id]);
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      onClick={() => setSelectedId(ex.id)}
+                      className="list-group-item list-group-item-action text-start d-flex align-items-center justify-content-between gap-2 px-3 py-3"
+                      style={{
+                        backgroundColor: active ? 'var(--color-primary-soft)' : 'var(--color-surface)',
+                        color: 'var(--color-text)',
+                        borderColor: 'var(--color-border)',
+                      }}
+                    >
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-truncate" style={{ fontSize: '0.9rem' }}>
+                          {ex.title}
+                        </div>
+                        <div className="d-flex gap-1 mt-1 flex-wrap">
+                          <Badge variant={difficultyBadgeVariant(ex.difficulty)}>{ex.difficulty}</Badge>
+                          <Badge variant="neutral">{ex.category}</Badge>
+                          <Badge variant="info">{ex.mode}</Badge>
+                        </div>
                       </div>
-                      <div className="d-flex gap-1 mt-1 flex-wrap">
-                        <Badge variant="neutral">{ex.category}</Badge>
-                        <Badge variant="info">{ex.mode}</Badge>
-                      </div>
-                    </div>
-                    {isSolved && (
-                      <CheckCircle2 size={17} style={{ color: 'var(--color-success)', flexShrink: 0 }} />
-                    )}
-                  </button>
-                );
-              })}
+                      {isSolved && (
+                        <CheckCircle2 size={17} style={{ color: 'var(--color-success)', flexShrink: 0 }} />
+                      )}
+                    </button>
+                  );
+                })
+              )}
             </div>
           </Card>
         </div>
@@ -152,6 +255,7 @@ export default function DebuggingLab() {
                   <h3 className="mb-0" style={{ fontSize: '1.08rem', fontWeight: 700 }}>
                     {exercise.title}
                   </h3>
+                  <Badge variant={difficultyBadgeVariant(exercise.difficulty)}>{exercise.difficulty}</Badge>
                   <Badge variant="primary">{exercise.category}</Badge>
                   <Badge variant="neutral">{exercise.mode}</Badge>
                 </div>
