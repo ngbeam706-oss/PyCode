@@ -29,6 +29,7 @@ import { Badge } from '../components/common/Badge';
 import { PythonEditor } from '../components/editor/PythonEditor';
 import { OutputConsole } from '../components/console/OutputConsole';
 import { CodeBreakdown } from '../components/challenges/CodeBreakdown';
+import { emitBuddyEvent } from '../utils/buddyEvents';
 
 export default function DebuggingLab() {
   const { addToast } = useToast();
@@ -104,12 +105,27 @@ export default function DebuggingLab() {
       setSolvedIds((prev) => ({ ...prev, [exercise.id]: true }));
       setShowLearnGuide(true);
       addToast('Fixed! Output matches expected behavior.', 'success');
+      emitBuddyEvent({
+        mood: 'trophy',
+        animation: 'cheer',
+        message: `Bug squashed! You nailed "${exercise.title}"! 🎉`,
+        xp: 15,
+        sound: 'win',
+      });
       recordActivity({
         type: 'debug_solved',
         targetId: exercise.id,
         label: `Fixed ${exercise.title}`,
         durationSeconds: 120,
       }).catch(() => {});
+    } else if (!res.success) {
+      emitBuddyEvent({
+        mood: 'detective',
+        animation: 'jump',
+        message: `Aha, a wild ${exercise.category}! Check the Hint or Learning Guide! 🔍`,
+        xp: 1,
+        sound: 'hint',
+      });
     }
   };
 

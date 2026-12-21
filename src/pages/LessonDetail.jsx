@@ -40,6 +40,7 @@ import { Card, CardHeader, CardBody } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Loader } from '../components/common/Loader';
+import { emitBuddyEvent } from '../utils/buddyEvents';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { PythonEditor } from '../components/editor/PythonEditor';
 import { OutputConsole } from '../components/console/OutputConsole';
@@ -166,6 +167,13 @@ export default function LessonDetail() {
     await markLessonCompleted(lesson.id, lesson.title);
     setIsCompleted(true);
     addToast(`Awesome! Completed "${lesson.title}"`, 'success');
+    emitBuddyEvent({
+      mood: 'cheer',
+      animation: 'dance',
+      message: `Woohoo! You finished "${lesson.title}"! Keep shining! 🌟`,
+      xp: 15,
+      sound: 'win',
+    });
   };
 
   const handleLoadAndRunExample = async (ex) => {

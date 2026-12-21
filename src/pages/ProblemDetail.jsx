@@ -23,6 +23,7 @@ import { Badge } from '../components/common/Badge';
 import { Tabs } from '../components/common/Tabs';
 import { PythonEditor } from '../components/editor/PythonEditor';
 import { CodeBreakdown } from '../components/challenges/CodeBreakdown';
+import { emitBuddyEvent } from '../utils/buddyEvents';
 
 export default function ProblemDetail() {
   const { problemId } = useParams();
@@ -110,8 +111,22 @@ export default function ProblemDetail() {
     if (sub.status === 'accepted') {
       setIsSolved(true);
       addToast(`Accepted! All ${totalCount}/${totalCount} local practice tests passed. Scroll down for Code Structure & Keyword Breakdown!`, 'success');
+      emitBuddyEvent({
+        mood: 'trophy',
+        animation: 'cheer',
+        message: `All ${totalCount}/${totalCount} tests passed on "${problem.title}"! Champion! 🏆`,
+        xp: 20,
+        sound: 'win',
+      });
     } else {
       addToast(`${passedCount}/${totalCount} local practice tests passed.`, 'warning');
+      emitBuddyEvent({
+        mood: 'detective',
+        animation: 'jump',
+        message: `${passedCount}/${totalCount} tests passed—so close! Let us inspect the edge cases! 🔍`,
+        xp: 2,
+        sound: 'hint',
+      });
     }
   };
 
