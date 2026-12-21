@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { CartoonBuddy } from '../common/CartoonBuddy';
 import { loadSettings, updateSettings } from '../../services/settingsService';
 
 export function AppLayout({ searchItems = [] }) {
@@ -70,6 +71,8 @@ export function AppLayout({ searchItems = [] }) {
           <span>More</span>
         </button>
       </nav>
+
+      <CartoonBuddy />
     </div>
   );
 }

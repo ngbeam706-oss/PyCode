@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export function PageHero({
   eyebrow,
@@ -10,6 +10,13 @@ export function PageHero({
   mascotAlt = 'PythonLab mascot',
   tone = 'indigo', // 'indigo' | 'mint' | 'amber' | 'coral'
 }) {
+  const [bouncing, setBouncing] = useState(false);
+
+  const handleMascotClick = () => {
+    setBouncing(true);
+    setTimeout(() => setBouncing(false), 680);
+  };
+
   return (
     <section className={`pl-hero pl-hero-${tone}`}>
       <div className="pl-hero-content">
@@ -29,7 +36,16 @@ export function PageHero({
       </div>
 
       {mascotSrc && (
-        <div className="pl-hero-mascot-wrap">
+        <div
+          className={`pl-hero-mascot-wrap ${bouncing ? 'bouncing' : ''}`}
+          onClick={handleMascotClick}
+          title="Click mascot to bounce!"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') handleMascotClick();
+          }}
+        >
           <img
             src={mascotSrc}
             alt={mascotAlt}
