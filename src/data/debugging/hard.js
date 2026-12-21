@@ -29,6 +29,9 @@ c2 = Cart()
 c1.add("book")
 print(c2.items)`,
     explanation: 'Class attributes are shared across all instances unless shadowed on self in __init__.',
+    howUsed: 'Define mutable per-instance attributes inside __init__ as self.items = [] rather than at the class body level. This ensures each newly constructed Cart object allocates its own independent list.',
+    whenUseful: 'Essential in any OOP model where objects maintain their own collections or state, such as shopping carts, user sessions, or graph nodes.',
+    preventionTip: 'Never assign mutable objects like [], {}, or set() directly as class attributes unless you explicitly intend to share them across every instance.',
   },
   {
     id: 'dbg-hard-002',
@@ -46,6 +49,9 @@ print(total == 0.3)`,
 total = 0.1 + 0.2
 print(math.isclose(total, 0.3))`,
     explanation: 'Binary floating point cannot represent 0.1 or 0.2 exactly (0.1 + 0.2 == 0.30000000000000004). math.isclose compares within tolerance.',
+    howUsed: 'Import math and call math.isclose(a, b) to check whether two floats are equal within a small relative or absolute tolerance. For exact base-10 arithmetic, use decimal.Decimal with string inputs instead.',
+    whenUseful: 'Crucial in financial calculations, scientific measurements, physics simulations, and unit tests comparing computed floating-point results.',
+    preventionTip: 'Never compare floating-point numbers with ==; use math.isclose() for tolerances or Decimal for exact currency math.',
   },
   {
     id: 'dbg-hard-003',
@@ -76,6 +82,9 @@ print(c())`,
 c = make_counter()
 print(c())`,
     explanation: 'Assigning to count in inc() makes count local to inc() unless nonlocal declares it belongs to the enclosing function.',
+    howUsed: 'Add nonlocal count at the top of the inner function before reassigning count += 1. This tells Python to bind count to the enclosing make_counter scope rather than creating a new local variable.',
+    whenUseful: 'Useful when building stateful closures, lightweight counters, memoizers, or callback handlers without defining a full class.',
+    preventionTip: 'Declare nonlocal for any enclosing-scope variable you rebind (+=, =) inside a nested function.',
   },
   {
     id: 'dbg-hard-004',
@@ -107,6 +116,9 @@ def add(a, b):
 
 print(add(3, 4))`,
     explanation: 'Without return, the decorator wrapper returns None and discards the wrapped function result.',
+    howUsed: 'Inside the decorator wrapper, capture or directly return func(*args, **kwargs) so the caller receives the original function output. You can still run logging or timing logic before or after storing the result.',
+    whenUseful: 'Standard practice when writing custom decorators for logging, caching, authentication checks, or performance timing in web and API services.',
+    preventionTip: 'Always end a decorator wrapper with return result (or return func(*args, **kwargs)) unless the wrapped function is strictly side-effect-only.',
   },
   {
     id: 'dbg-hard-005',
@@ -132,6 +144,9 @@ print(fetch())`,
 
 print(fetch())`,
     explanation: 'finally always executes before exiting the function, and a return inside finally silently overrides any pending return or exception.',
+    howUsed: 'Place only cleanup actions (closing files, releasing locks, resetting state) inside the finally block without any return statement. Let the return inside try or except determine the function output.',
+    whenUseful: 'Critical in resource-management code, database transactions, and file I/O where cleanup must run reliably without masking errors or return values.',
+    preventionTip: 'Never place return, break, or continue inside a finally block, as it silently swallows exceptions and overrides earlier returns.',
   },
   {
     id: 'dbg-hard-006',
@@ -162,6 +177,9 @@ print(fib(32))`,
 
 print(fib(32))`,
     explanation: 'Without saving memo[n] and passing memo down, recursion stays O(2^n) and times out on n=32.',
+    howUsed: 'Initialize memo=None and create memo = {} inside the function, then store memo[n] = ... before returning it and pass memo into every recursive call. Alternatively, decorate the function with @functools.lru_cache.',
+    whenUseful: 'Essential for top-down dynamic programming problems like Fibonacci, edit distance, knapsack, and tree DP to reduce exponential time to linear or polynomial.',
+    preventionTip: 'Always verify that your memoization table both reads from and writes to memo[key], and never use a mutable {} as a default parameter.',
   },
   {
     id: 'dbg-hard-007',
@@ -198,6 +216,9 @@ while q:
             q.append(nxt)
 print(order)`,
     explanation: 'Cyclic graphs revisit 0 <-> 1 endlessly unless visited nodes are recorded.',
+    howUsed: 'Initialize visited = {start} before the while loop and check if nxt not in visited before adding nxt to both visited and the deque. This guarantees each reachable vertex is processed at most once.',
+    whenUseful: 'Required in shortest-path search, web crawlers, social network traversal, and dependency resolution on graphs that may contain cycles.',
+    preventionTip: 'Always pair a BFS/DFS traversal on general graphs with a visited set initialized with the starting node.',
   },
   {
     id: 'dbg-hard-008',
@@ -237,6 +258,9 @@ while q:
             q.append(v)
 print(count)`,
     explanation: 'Node 3 is a neighbor of both 1 and 2, so without marking visited at enqueue time, 3 is queued twice and count becomes 5.',
+    howUsed: 'Call visited.add(v) immediately when appending v to the queue, not after popping u from the queue. This prevents multiple neighbors from enqueuing the same unvisited node.',
+    whenUseful: 'Important in dense graphs, grid pathfinding, and level-order traversals where duplicate queue entries cause MemoryError or wrong visit counts.',
+    preventionTip: 'Mark BFS nodes as visited at enqueue time (right before q.append(v)), not at dequeue time.',
   },
   {
     id: 'dbg-hard-009',
@@ -268,6 +292,9 @@ print(len(s))`,
 s = {Point(1, 2), Point(1, 2)}
 print(len(s))`,
     explanation: 'Sets check both hash equality and __eq__. Default object.__eq__ uses identity (is), so two Point(1, 2) objects never compare equal.',
+    howUsed: 'Implement __eq__(self, other) to check isinstance(other, Point) and compare the same fields used in __hash__. Sets and dicts use __hash__ to find the bucket and __eq__ to confirm a match.',
+    whenUseful: 'Needed whenever custom value objects (coordinates, tokens, composite keys) are stored in sets or used as dictionary keys.',
+    preventionTip: 'Whenever you implement __hash__ on a custom class, always implement a matching __eq__ using the exact same immutable attributes.',
   },
   {
     id: 'dbg-hard-010',
@@ -297,6 +324,9 @@ print(len(s))`,
 s = {Box(5)}
 print(len(s))`,
     explanation: 'In Python, defining __eq__ automatically sets __hash__ = None to preserve the hash invariant unless __hash__ is explicitly defined.',
+    howUsed: 'Define __hash__(self) returning hash(self.val) alongside __eq__(self, other) if instances are immutable and need to live in sets or dict keys. Or use @dataclass(frozen=True) to generate both automatically.',
+    whenUseful: 'Common when building value-equality domain models, cache keys, or graph nodes that must be deduplicated in a set.',
+    preventionTip: 'If you override __eq__ on a class meant for sets or dict keys, explicitly define __hash__ (or use frozen=True on a dataclass).',
   },
   {
     id: 'dbg-hard-011',
@@ -334,6 +364,9 @@ except ValueError:
     caught = True
 print(caught)`,
     explanation: 'Returning a truthy value from __exit__ tells Python to suppress the exception.',
+    howUsed: 'Return False (or simply omit return so it returns None) at the end of __exit__(self, exc_type, exc, tb) to let exceptions propagate normally. Only return True when intentionally swallowing a specific exception.',
+    whenUseful: 'Essential when writing custom context managers for database connections, locks, or temporary files where errors inside the with block must surface to the caller.',
+    preventionTip: 'Default to returning False or None from __exit__ unless you explicitly intend to suppress an exception.',
   },
   {
     id: 'dbg-hard-012',
@@ -369,6 +402,9 @@ print(p.age)`,
 p = Person(25)
 print(p.age)`,
     explanation: 'Assigning to self.age inside the age setter invokes the setter again infinitely; use a private backing attribute like self._age.',
+    howUsed: 'Inside @age.setter, store the value in a private backing attribute such as self._age = value, and read self._age inside the @property getter. That breaks the recursive property lookup.',
+    whenUseful: 'Widely used in Python classes to validate, clamp, or lazily compute attribute values while keeping a clean public attribute API.',
+    preventionTip: 'Always back a @property with a differently named private attribute (e.g., self._age) inside both the getter and setter.',
   },
   {
     id: 'dbg-hard-013',
@@ -399,6 +435,9 @@ print(b.x)`,
 b = Bag()
 print(b.x)`,
     explanation: 'Using object.__getattribute__ bypasses __getattr__ and avoids infinite recursion when looking up internal state.',
+    howUsed: 'Inside __getattr__(self, name), fetch internal attributes via object.__getattribute__(self, "data") and raise AttributeError(name) if the key is absent. This avoids triggering __getattr__ again if an attribute is missing.',
+    whenUseful: 'Useful when implementing proxy objects, dynamic attribute wrappers, or configuration bags that forward attribute lookups to an internal dictionary.',
+    preventionTip: 'Use object.__getattribute__(self, ...) inside __getattr__ to access internal state safely and always raise AttributeError for unknown names.',
   },
   {
     id: 'dbg-hard-014',
@@ -450,6 +489,9 @@ class D(B, C):
 d = D()
 print(d.c)`,
     explanation: 'In diamond inheritance D -> B -> C -> A, calling A.__init__(self) in B jumps over C, leaving d.c unset.',
+    howUsed: 'Call super().__init__() in every class in the hierarchy instead of hardcoding Base.__init__(self). Python follows the C3 Method Resolution Order (MRO) so each __init__ runs once in order.',
+    whenUseful: 'Critical in frameworks and mixins (like Django views or GUI toolkits) that rely on cooperative multiple inheritance.',
+    preventionTip: 'Always use super().__init__() rather than Parent.__init__(self) so cooperative multiple inheritance never skips sibling initializers.',
   },
   {
     id: 'dbg-hard-015',
@@ -473,6 +515,9 @@ print(list(gen()))`,
 
 print(list(gen()))`,
     explanation: 'In a generator function, return value raises StopIteration(value), which list() does not collect.',
+    howUsed: 'Use yield 3 instead of return 3 so the final item is emitted as part of the yielded sequence. Reserve return in generators only for early termination or passing a value to yield from.',
+    whenUseful: 'Important when writing streaming pipelines, pagination helpers, or custom iterators consumed by for loops or list().',
+    preventionTip: 'Use yield for every value you want consumers to iterate over; never use return x expecting x to appear in list(gen()).',
   },
   {
     id: 'dbg-hard-016',
@@ -490,6 +535,9 @@ print(records[0])`,
 records.sort(key=lambda r: (-r[1], r[0]))
 print(records[0])`,
     explanation: 'Unary minus cannot negate a string. Removing the minus on r[0] sorts scores descending and ties alphabetically.',
+    howUsed: 'Pass a tuple key like key=lambda r: (-r[1], r[0]) to sort() when mixing descending numeric fields with ascending string fields. For descending strings, use reverse=True on a separate stable sort pass.',
+    whenUseful: 'Very common in leaderboards, search rankings, and report sorting where ties on a numeric score are broken alphabetically.',
+    preventionTip: 'Only apply unary minus (-) to numeric sort keys; use two stable sort() calls or a wrapper class for descending strings.',
   },
   {
     id: 'dbg-hard-017',
@@ -513,6 +561,9 @@ heap = [-x for x in nums]
 heapq.heapify(heap)
 print(-heapq.heappop(heap))`,
     explanation: 'Python heapq only provides a min-heap, so simulating a max-heap requires negating on both push and pop.',
+    howUsed: 'Negate numbers when building or pushing to the heap (-x) and negate again when popping (-heapq.heappop(heap)) to restore the original sign.',
+    whenUseful: 'Frequently used in priority queues, top-k tracking, Dijkstra variants, and scheduling algorithms where the largest element is needed first.',
+    preventionTip: 'Whenever you negate values to simulate a max-heap with heapq, always negate the return value of heappop() and heap[0] reads.',
   },
   {
     id: 'dbg-hard-018',
@@ -538,6 +589,9 @@ def total(nums):
 
 print(total((1, 2, 3)))`,
     explanation: 'functools.lru_cache hashes all arguments to build cache keys, so arguments must be hashable (like tuples).',
+    howUsed: 'Convert mutable arguments like lists or dicts into immutable, hashable equivalents such as tuple(nums) before calling an @lru_cache decorated function.',
+    whenUseful: 'Essential when memoizing recursive DP functions, expensive API/DB lookups, or pure helper functions that accept sequence arguments.',
+    preventionTip: 'Pass tuples instead of lists (and frozensets instead of sets) to functions decorated with @lru_cache or @cache.',
   },
   {
     id: 'dbg-hard-019',
@@ -573,6 +627,9 @@ for right, val in enumerate(nums):
         left += 1
 print(best)`,
     explanation: 'With if, only one element is removed from the left even when multiple elements can be dropped to find a shorter valid subarray.',
+    howUsed: 'Use a while cur >= target loop inside the right-pointer for loop so the left pointer advances repeatedly until the window condition no longer holds.',
+    whenUseful: 'Standard pattern in variable-size sliding window problems such as minimum-size subarray sum, longest substring without repeats, and rate-limiter windows.',
+    preventionTip: 'Use while (not if) when shrinking a variable-size sliding window so every valid shorter window is explored.',
   },
   {
     id: 'dbg-hard-020',
@@ -604,6 +661,9 @@ def cosine(a, b):
 
 print(cosine([0, 0], [1, 2]))`,
     explanation: 'A zero vector has magnitude 0, causing division by zero unless handled explicitly.',
+    howUsed: 'Compute the vector norms na and nb first, check if na == 0 or nb == 0 and return 0.0 early, and only then divide dot / (na * nb).',
+    whenUseful: 'Critical in NLP, recommendation systems, and search engines where empty documents or unseen vocabulary produce all-zero TF-IDF or embedding vectors.',
+    preventionTip: 'Always guard against zero-magnitude vectors before dividing in cosine similarity or normalization routines.',
   },
   {
     id: 'dbg-hard-021',
@@ -631,6 +691,9 @@ def find(x):
 
 print(find(3))`,
     explanation: '1-indexed node IDs 1..n require a parent array of length n + 1.',
+    howUsed: 'Allocate parent = list(range(n + 1)) whenever node labels are 1-based (1 through n) so parent[n] is a valid index.',
+    whenUseful: 'Common in Union-Find (Disjoint Set Union), graph algorithms, and competitive programming where input vertices are numbered 1..n.',
+    preventionTip: 'Match your array allocation size (n vs n + 1) to whether the problem uses 0-indexed or 1-indexed IDs.',
   },
   {
     id: 'dbg-hard-022',
@@ -650,6 +713,9 @@ rows, cols = len(grid), len(grid[0])
 t = [[grid[r][c] for r in range(rows)] for c in range(cols)]
 print(t)`,
     explanation: 'A rows x cols matrix transposes to cols x rows; using rows for both loops drops the 3rd column.',
+    howUsed: 'Measure both dimensions explicitly with rows, cols = len(grid), len(grid[0]), then iterate c in range(cols) for the outer list and r in range(rows) for the inner list.',
+    whenUseful: 'Essential in image processing, tabular data manipulation, and linear algebra whenever working with non-square 2D grids.',
+    preventionTip: 'Never assume a 2D grid is square; always track rows = len(grid) and cols = len(grid[0]) separately.',
   },
   {
     id: 'dbg-hard-023',
@@ -679,6 +745,9 @@ def has_word(word):
 
 print(has_word("at"))`,
     explanation: 'A missing character transition in a trie means the word does not exist and must return False instead of raising KeyError.',
+    howUsed: 'Before descending to node = node[ch] in a trie lookup, check if ch not in node: return False so missing prefixes exit cleanly.',
+    whenUseful: 'Used in autocomplete systems, spell checkers, IP routing tables, and prefix-matching search engines.',
+    preventionTip: 'Always check membership (if ch not in node) before indexing into a trie or nested dictionary.',
   },
   {
     id: 'dbg-hard-024',
@@ -694,6 +763,9 @@ print(adj[2])`,
     solution: `adj = {0: [1], 1: [2]}
 print(adj.get(2, []))`,
     explanation: 'Vertices with zero out-degree may not be keys in an adjacency dictionary; .get(node, []) prevents KeyError.',
+    howUsed: 'Use adj.get(node, []) when reading neighbors from an adjacency dict, or initialize the graph with collections.defaultdict(list).',
+    whenUseful: 'Helpful in directed graphs, dependency trees, and sparse data mappings where leaf or sink nodes have no outgoing entries.',
+    preventionTip: 'Use dict.get(key, default) or defaultdict(list) when traversing sparse adjacency dictionaries.',
   },
   {
     id: 'dbg-hard-025',
@@ -709,6 +781,9 @@ print(n * 2)`,
     solution: `n = 5
 print(n * 2)`,
     explanation: 'Assignment expressions (:=) are only valid inside expressions (or parenthesized), not as unparenthesized top-level statements.',
+    howUsed: 'Use standard = for standalone variable assignments, and reserve := (the walrus operator) for inline assignments inside if, while, or comprehension expressions.',
+    whenUseful: 'Great for avoiding duplicate function calls in while (chunk := file.read(1024)): loops or filtering comprehensions.',
+    preventionTip: 'Use = for normal statements and := only inside conditional, loop, or expression contexts.',
   },
   {
     id: 'dbg-hard-026',
@@ -728,6 +803,9 @@ print(power(3, 4))`,
 
 print(power(4, 3))`,
     explanation: 'Python requires all positional parameters without defaults to precede parameters with default values.',
+    howUsed: 'Order function parameters so required positional parameters come first, followed by optional parameters with default values like def power(base, exp=2):.',
+    whenUseful: 'Applies to every Python function signature design, especially APIs and helpers that offer sensible default options.',
+    preventionTip: 'Always place required parameters before parameters with = default values in function definitions.',
   },
   {
     id: 'dbg-hard-027',
@@ -753,6 +831,9 @@ print(parse_int("x"))`,
 
 print(parse_int("x"))`,
     explanation: 'except must be indented at the exact same column as its matching try statement.',
+    howUsed: 'Align the except, else, and finally clauses at the exact same indentation column as their corresponding try statement, using consistent 4-space indentation.',
+    whenUseful: 'Applies to all error-handling blocks in Python parsers, network requests, and file operations.',
+    preventionTip: 'Configure your editor to use 4 spaces per indent and align try/except/finally at the exact same column.',
   },
   {
     id: 'dbg-hard-028',
@@ -778,6 +859,9 @@ print(build([1, 2]))`,
 
 print(build([1, 2]))`,
     explanation: 'Dedenting must return to a previously active indentation level.',
+    howUsed: 'When closing a loop or if block, dedent return out to match the exact indentation level of the enclosing block (such as the for statement at 4 spaces).',
+    whenUseful: 'Relevant whenever writing multi-level loops, conditionals, or with blocks in Python functions.',
+    preventionTip: 'Use an auto-formatter or linter (like ruff or black) to catch inconsistent dedent columns before running code.',
   },
   {
     id: 'dbg-hard-029',
@@ -795,6 +879,9 @@ print(num, word)`,
 num, word = line.split()
 print(num, word)`,
     explanation: 'str.split(" ") splits on every single space, creating empty tokens. str.split() collapses arbitrary whitespace.',
+    howUsed: 'Call line.split() with no separator argument so Python splits on any run of whitespace and strips leading/trailing spaces automatically.',
+    whenUseful: 'Very useful when parsing log files, CLI output, or user-entered text with irregular spacing before tuple unpacking.',
+    preventionTip: 'Use .split() with no arguments instead of .split(" ") whenever whitespace runs may vary in length.',
   },
   {
     id: 'dbg-hard-030',
@@ -815,6 +902,9 @@ token = "aGk"
 padded = token + "=" * (-len(token) % 4)
 print(base64.b64decode(padded).decode())`,
     explanation: 'Base64 strings must have length divisible by 4; adding (-len(s) % 4) "=" characters restores valid padding.',
+    howUsed: 'Append "=" * (-len(token) % 4) to an unpadded Base64 string before passing it to base64.b64decode() so its length is a multiple of 4.',
+    whenUseful: 'Common when decoding JWT payloads, URL-safe tokens, or API headers where trailing "=" padding was stripped.',
+    preventionTip: 'Always normalize Base64 padding with (-len(s) % 4) "=" characters before calling base64.b64decode().',
   },
   {
     id: 'dbg-hard-031',
@@ -830,6 +920,9 @@ print(loads('{"ok": true}')["ok"])`,
     solution: `from json import loads, dumps
 print(loads('{"ok": true}')["ok"])`,
     explanation: 'Importing an undefined symbol from a standard library module raises ImportError.',
+    howUsed: 'Verify the exact exported function names in a module (such as loads and dumps in json) before writing from module import name.',
+    whenUseful: 'Helpful when working with standard library or third-party modules whose serialization/helper names differ slightly.',
+    preventionTip: 'Check module exports with dir(mod) or IDE autocomplete instead of guessing symbol names in from ... import ... statements.',
   },
   {
     id: 'dbg-hard-032',
@@ -845,6 +938,9 @@ print(sqrt(25))`,
     solution: `from math import sqrt
 print(sqrt(25))`,
     explanation: 'Relative imports require a known parent package; top-level scripts must use absolute imports.',
+    howUsed: 'Use an absolute import such as from math import sqrt in standalone scripts, or run packaged modules via python -m package.module when using relative imports.',
+    whenUseful: 'Important when structuring Python packages, CLI entrypoints, and test suites.',
+    preventionTip: 'Use absolute imports for standard library and top-level modules, and reserve relative imports for files inside an installed/executed package.',
   },
   {
     id: 'dbg-hard-033',
@@ -861,6 +957,9 @@ print(x)`,
 last_x = len(squares) - 1
 print(last_x)`,
     explanation: 'Unlike Python 2, Python 3 isolates comprehension variables in their own frame, raising NameError if referenced outside.',
+    howUsed: 'Compute or bind any post-loop value explicitly outside the comprehension (such as last_x = len(squares) - 1), or use a standard for loop if you need the final loop variable.',
+    whenUseful: 'Relevant when refactoring Python 2 code or extracting summary values after building lists with comprehensions.',
+    preventionTip: 'Never reference a comprehension loop variable outside its brackets; use a regular for loop if you need the variable afterward.',
   },
   {
     id: 'dbg-hard-034',
@@ -883,6 +982,9 @@ except ZeroDivisionError as e:
     err_name = type(e).__name__
 print(err_name)`,
     explanation: 'Python clears the "as e" binding at the end of except to break reference cycles with tracebacks, causing NameError afterward.',
+    howUsed: 'Assign the needed information (like err_name = type(e).__name__ or str(e)) to a separate variable declared outside or inside the except block before exiting it.',
+    whenUseful: 'Useful in retry loops, error aggregators, and logging wrappers that inspect or re-raise the last exception after the except block.',
+    preventionTip: 'Copy any exception details you need after an except block into another variable before the block exits.',
   },
   {
     id: 'dbg-hard-035',
@@ -907,6 +1009,9 @@ print(weighted_avg([10, 20], [0, 0]))`,
 
 print(weighted_avg([10, 20], [0, 0]))`,
     explanation: 'Even non-empty weight lists can sum to zero, so guard against total_w == 0.',
+    howUsed: 'Compute total_w = sum(weights) once, return 0.0 (or raise a clear ValueError) if total_w == 0, and otherwise divide num / total_w.',
+    whenUseful: 'Essential in analytics, grading systems, financial portfolios, and ML loss functions where all sample weights may be zero.',
+    preventionTip: 'Always check that the sum of weights is non-zero before dividing in weighted average calculations.',
   },
   {
     id: 'dbg-hard-036',
@@ -928,6 +1033,9 @@ print([centroid(c) for c in clusters])`,
 clusters = [[2, 4], []]
 print([centroid(c) for c in clusters])`,
     explanation: 'Empty clusters occur in clustering algorithms and must be guarded before dividing by len(points).',
+    howUsed: 'Check if points is non-empty (e.g., sum(points) / len(points) if points else 0.0) before computing the mean of a cluster.',
+    whenUseful: 'Critical in K-Means clustering, histogram binning, and batch metrics where a bucket or cluster can receive zero items.',
+    preventionTip: 'Guard every mean/centroid division with an emptiness check on the collection before dividing by len(items).',
   },
   {
     id: 'dbg-hard-037',
@@ -957,6 +1065,9 @@ class Node:
 n = Node("root")
 print(n.children)`,
     explanation: 'dataclasses explicitly reject mutable defaults like [] with ValueError; default_factory=list creates a new list per instance.',
+    howUsed: 'Import field from dataclasses and declare mutable defaults as children: list = field(default_factory=list) so each instance calls list() on creation.',
+    whenUseful: 'Standard practice across all Python dataclasses that store lists, dicts, sets, or nested objects as default fields.',
+    preventionTip: 'Always use field(default_factory=...) for mutable default attributes in @dataclass definitions.',
   },
   {
     id: 'dbg-hard-038',
@@ -976,6 +1087,9 @@ d = dict(pairs)
 keys_and_vals = list(pairs)
 print(len(keys_and_vals))`,
     explanation: 'zip objects are single-pass iterators in Python 3; materialize into a list if consumed more than once.',
+    howUsed: 'Wrap zip(...) in list(zip(...)) when you need to iterate over the paired items multiple times, or reuse the already-built dict.',
+    whenUseful: 'Important in data pipelines, ETL scripts, and reporting code where paired sequences are both indexed and iterated.',
+    preventionTip: 'Remember that zip(), map(), and filter() return one-shot iterators; convert to list or tuple if you need multiple passes.',
   },
   {
     id: 'dbg-hard-039',
@@ -989,6 +1103,9 @@ print(len(keys_and_vals))`,
     hint: 'Parenthesize (1 in [1, 2]) == True or omit == True entirely.',
     solution: `print((1 in [1, 2]) == True)`,
     explanation: 'Because in and == are both comparison operators, Python chains them as (1 in [1, 2]) and ([1, 2] == True), which is False!',
+    howUsed: 'Parenthesize the membership test as (1 in [1, 2]) == True, or better yet write 1 in [1, 2] directly since it already evaluates to a boolean.',
+    whenUseful: 'Prevents subtle bugs in conditional expressions and assertions that combine membership (in, not in, is) with equality (==).',
+    preventionTip: 'Avoid writing == True or == False after in/is expressions; use the boolean expression directly or add explicit parentheses.',
   },
   {
     id: 'dbg-hard-040',
@@ -1023,6 +1140,9 @@ def compute():
 
 print(compute.__name__)`,
     explanation: '@wraps(func) copies __name__, __doc__, and __wrapped__ from the original function onto wrapper.',
+    howUsed: 'Import wraps from functools and decorate the inner wrapper function with @wraps(func) inside every decorator you write.',
+    whenUseful: 'Essential for frameworks (like Flask, FastAPI, pytest), API docs generators, and debugging tools that inspect function names and signatures.',
+    preventionTip: 'Always apply @functools.wraps(func) to the wrapper function inside custom decorators.',
   },
   {
     id: 'dbg-hard-041',
@@ -1042,6 +1162,9 @@ print(re.findall(r'".*"', s))`,
 s = '"a" and "b"'
 print(re.findall(r'".*?"', s))`,
     explanation: '.* is greedy and consumes everything between the first and last quote; .*? stops at the earliest closing quote.',
+    howUsed: 'Use the non-greedy quantifier .*? (or negated character class [^"]*) inside your regex pattern so it stops at the first matching closing quote.',
+    whenUseful: 'Crucial when extracting quoted strings, HTML/XML tags, or delimited tokens from text containing multiple matches on one line.',
+    preventionTip: 'Use non-greedy quantifiers (*?, +?) or negated character classes when matching delimited substrings.',
   },
   {
     id: 'dbg-hard-042',
@@ -1061,6 +1184,9 @@ overrides = {"timeout": 5}
 config = {**defaults, **overrides}
 print(config["timeout"])`,
     explanation: 'Later keys in dictionary unpacking overwrite earlier keys.',
+    howUsed: 'Unpack defaults first and overrides second ({**defaults, **overrides}, or defaults | overrides in Python 3.9+) so user overrides take precedence.',
+    whenUseful: 'Standard pattern for merging configuration files, HTTP headers, and default function options.',
+    preventionTip: 'Always place base/default dictionaries on the left and higher-priority overrides on the right when merging.',
   },
   {
     id: 'dbg-hard-043',
@@ -1082,6 +1208,9 @@ items = sorted(["a", "b", "a"])
 groups = {k: len(list(g)) for k, g in groupby(items)}
 print(groups["a"])`,
     explanation: 'groupby() creates a new group every time the key changes, so unsorted data overwrites earlier group entries.',
+    howUsed: 'Sort the iterable by the same key first (e.g., sorted(items)) before passing it to itertools.groupby() so identical keys are adjacent.',
+    whenUseful: 'Useful when aggregating sorted database rows, log entries, or time-series events into contiguous groups.',
+    preventionTip: 'Always sort your data by the grouping key immediately before calling itertools.groupby().',
   },
   {
     id: 'dbg-hard-044',
@@ -1111,6 +1240,9 @@ class Child(Parent):
 
 print(Child().hello())`,
     explanation: 'super is a built-in class that must be instantiated via super() to bind to the current instance and MRO.',
+    howUsed: 'Call super() with parentheses—super().hello()—to create a proxy object bound to self and invoke the next method in the MRO.',
+    whenUseful: 'Used in virtually all class inheritance hierarchies when extending parent methods like __init__, save, or render.',
+    preventionTip: 'Remember that super is a callable class, so always write super().method() with parentheses.',
   },
   {
     id: 'dbg-hard-045',
@@ -1128,6 +1260,9 @@ print(a - b)`,
 b = set([2, 4])
 print([x for x in a if x not in b])`,
     explanation: 'Lists do not support the - operator; filtering against a set preserves order in O(n) time.',
+    howUsed: 'Convert the exclusion list to a set (b_set = set(b)) and filter with a list comprehension: [x for x in a if x not in b_set].',
+    whenUseful: 'Common when removing stop words, blocklisted IDs, or processed items while preserving the original list order.',
+    preventionTip: 'Use a set for O(1) membership checks in a list comprehension instead of trying to subtract lists with -.',
   },
   {
     id: 'dbg-hard-046',
@@ -1165,6 +1300,9 @@ while pq:
             heapq.heappush(pq, (d + w, v))
 print(dist[2])`,
     explanation: 'Relaxing with <= on zero-weight cycles keeps pushing equal distances infinitely.',
+    howUsed: 'Skip stale heap entries with if d > dist[u]: continue, and relax neighbors only on strict improvement (if d + w < dist.get(v, inf):).',
+    whenUseful: 'Required in shortest-path routing, network latency calculation, and game pathfinding on graphs with zero-weight edges.',
+    preventionTip: 'Always use strict < for Dijkstra edge relaxation and discard stale popped entries where d > dist[u].',
   },
   {
     id: 'dbg-hard-047',
@@ -1194,6 +1332,9 @@ print(msort([3, 1, 2]))`,
 
 print(msort([3, 1, 2]))`,
     explanation: 'When len(arr) == 1, mid is 0, so arr[mid:] is still the 1-element list, recursing endlessly.',
+    howUsed: 'Set the divide-and-conquer base case to if len(arr) <= 1: return arr so both empty and single-element slices terminate recursion immediately.',
+    whenUseful: 'Essential in merge sort, quicksort, binary tree construction, and any recursive algorithm that splits sequences at mid = len(arr) // 2.',
+    preventionTip: 'Always use len(arr) <= 1 (not == 0) as the base case when splitting a sequence by mid = len(arr) // 2.',
   },
   {
     id: 'dbg-hard-048',
@@ -1223,6 +1364,9 @@ print(climb(4))`,
 
 print(climb(4))`,
     explanation: 'DP indices 0..n inclusive require n + 1 slots.',
+    howUsed: 'Allocate dp = [0] * (n + 1) when your recurrence indexes from 0 up to n inclusive, and ensure base cases like dp[1] are guarded if n can be 0.',
+    whenUseful: 'Standard in 1D bottom-up dynamic programming problems such as climbing stairs, coin change, and rod cutting.',
+    preventionTip: 'When a DP table is indexed by 0..n inclusive, always allocate n + 1 elements.',
   },
   {
     id: 'dbg-hard-049',
@@ -1243,6 +1387,9 @@ print(chunk([1, 2, 3, 4], 0))`,
 
 print(chunk([1, 2, 3, 4], 0))`,
     explanation: 'Python slices forbid a step of 0 because it cannot advance.',
+    howUsed: 'Validate or normalize the step parameter before slicing (e.g., step = step or 1, or raise a domain-specific ValueError if 0 is invalid).',
+    whenUseful: 'Useful in pagination, sampling, and strided data-processing utilities where step sizes come from user input or config.',
+    preventionTip: 'Validate that slice step arguments are non-zero before evaluating seq[::step].',
   },
   {
     id: 'dbg-hard-050',
@@ -1258,6 +1405,9 @@ print(items)`,
     solution: `items = [1, 2, 3]
 print(items)`,
     explanation: 'Starred assignment targets must be inside a tuple or list unpacking expression.',
+    howUsed: 'Use normal assignment (items = [1, 2, 3]) for a single target, or include a comma/brackets (*items, = [1, 2, 3]) when performing starred unpacking.',
+    whenUseful: 'Helpful when unpacking head/tail elements from sequences like first, *rest = items.',
+    preventionTip: 'Only use the *target syntax inside multi-target tuple or list unpacking (at least one comma or bracket pair).',
   },
   {
     id: 'dbg-hard-051',
@@ -1283,6 +1433,9 @@ print(Scaler.scale(3))`,
 
 print(Scaler.scale(3))`,
     explanation: '@staticmethod receives no implicit self or cls; @classmethod receives cls and can access class attributes.',
+    howUsed: 'Replace @staticmethod with @classmethod and accept cls as the first parameter so the method can read cls.factor on the class or subclass.',
+    whenUseful: 'Ideal for factory methods, class-level configuration helpers, and methods that depend on class attributes rather than instance state.',
+    preventionTip: 'Use @classmethod (with cls) whenever a method needs class attributes, and reserve @staticmethod for helpers needing neither self nor cls.',
   },
   {
     id: 'dbg-hard-052',
@@ -1298,5 +1451,8 @@ print(",".join(fields))`,
     solution: `fields = ["Ada", None, "UK"]
 print(",".join(f for f in fields if f is not None))`,
     explanation: 'str.join rejects None elements with TypeError; filtering None values produces a clean CSV line.',
+    howUsed: 'Filter or convert non-string elements in a generator expression before joining, such as ",".join(f for f in fields if f is not None).',
+    whenUseful: 'Common when formatting CSV rows, building URL query strings, or assembling log lines from optional database fields.',
+    preventionTip: 'Sanitize or filter out None and non-string values before passing an iterable to str.join().',
   },
 ];

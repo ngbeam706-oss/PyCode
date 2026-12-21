@@ -88,6 +88,10 @@ for (const d of DEBUGGING_EXERCISES) {
   assert(d.expectedOutput !== undefined, `Debug exercise ${d.id} missing expectedOutput`);
   assert(Boolean(d.buggyCode), `Debug exercise ${d.id} missing buggyCode`);
   assert(Boolean(d.solution), `Debug exercise ${d.id} missing solution`);
+  assert(Boolean(d.explanation), `Debug exercise ${d.id} missing explanation`);
+  assert(Boolean(d.howUsed), `Debug exercise ${d.id} missing howUsed`);
+  assert(Boolean(d.whenUseful), `Debug exercise ${d.id} missing whenUseful`);
+  assert(Boolean(d.preventionTip), `Debug exercise ${d.id} missing preventionTip`);
 }
 
 if (errors.length > 0) {

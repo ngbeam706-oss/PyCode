@@ -11,6 +11,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Every if, elif, else, for, while, and def header must end with a colon (:).',
     solution: `age = 20\nif age >= 18:\n    print("Adult")`,
     explanation: 'Python requires a colon at the end of compound statement headers.',
+    howUsed: 'Write the condition after if and terminate the header line with a colon (if age >= 18:), then indent the body below it. In practice, every branch header (if, elif, else) follows this exact colon-then-indent structure.',
+    whenUseful: 'Conditional headers control branching in form validation, access-control checks, and feature flags where different actions run based on thresholds.',
+    preventionTip: 'Use an editor with Python syntax highlighting or a linter like Ruff so missing colons are flagged immediately before running.',
   },
   {
     id: 'dbg-low-002',
@@ -24,6 +27,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use == for equality comparison instead of =.',
     solution: `status = 200\nif status == 200:\n    print("Match")`,
     explanation: 'Single = is assignment; equality checks require ==.',
+    howUsed: 'Use double equals (status == 200) inside an if condition to compare two values for equality. Single = is reserved for binding a value to a variable name.',
+    whenUseful: 'Equality comparisons are essential when checking HTTP status codes, user roles, or state-machine transitions in web backends and scripts.',
+    preventionTip: 'Read = as "gets" and == as "equals" when reviewing conditions, and let your IDE highlight assignment-in-condition SyntaxErrors.',
   },
   {
     id: 'dbg-low-003',
@@ -37,6 +43,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Add the missing closing parenthesis at the end of print(sum(nums)).',
     solution: `nums = [4, 5, 6]\nprint(sum(nums))`,
     explanation: 'Every opening ( must have a matching closing ).',
+    howUsed: 'Pair every opening parenthesis with a closing one, especially when nesting calls like print(sum(nums)). The inner call sum(nums) closes first, followed by the outer print(...) call.',
+    whenUseful: 'Nested function calls appear constantly when formatting, aggregating, or logging results in data pipelines and CLI scripts.',
+    preventionTip: 'Enable bracket-pair colorization and auto-closing parentheses in your editor so unclosed calls stand out visually.',
   },
   {
     id: 'dbg-low-004',
@@ -50,6 +59,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Close the double quote at the end of "PythonLab".',
     solution: `name = "PythonLab"\nprint(name)`,
     explanation: 'Strings must start and end with matching quotes on the same line.',
+    howUsed: 'Enclose single-line string literals in matching double quotes ("PythonLab") or single quotes (\'PythonLab\'). Both delimiters must match on the same line unless you use triple quotes.',
+    whenUseful: 'Properly terminated string literals are required for configuration keys, labels, file paths, and log messages across every Python project.',
+    preventionTip: 'Rely on your editor\'s quote auto-pairing and watch for syntax highlighting bleeding onto the next line.',
   },
   {
     id: 'dbg-low-005',
@@ -63,6 +75,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Add a colon : after range(3).',
     solution: `for i in range(3):\n    print(i)`,
     explanation: 'for loop headers must end with a colon.',
+    howUsed: 'End the for ... in ... header with a colon (for i in range(3):) and indent the loop body on the following lines. The colon signals to Python that a loop block begins next.',
+    whenUseful: 'for loops iterate over sequences, database rows, API pages, and fixed retry counts in almost every Python application.',
+    preventionTip: 'Always type the colon immediately after writing the iterable in a for header before pressing Enter.',
   },
   {
     id: 'dbg-low-006',
@@ -76,6 +91,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Add : after def hi().',
     solution: `def hi():\n    print("Hi!")\nhi()`,
     explanation: 'def statements require a trailing colon.',
+    howUsed: 'Define a function with def name(params):, ending the signature line with a colon before indenting the function body. Even parameterless functions need both () and :.',
+    whenUseful: 'Functions encapsulate reusable logic such as request handlers, helper utilities, and test cases in modular codebases.',
+    preventionTip: 'Use your editor\'s def snippet or autocomplete so the parentheses and trailing colon are inserted together.',
   },
   {
     id: 'dbg-low-007',
@@ -89,6 +107,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'class is a Python reserved keyword; rename it to subject or course_class.',
     solution: `subject = "Math"\nprint(subject)`,
     explanation: 'Reserved keywords like class, def, for, and if cannot be variable names.',
+    howUsed: 'Choose a descriptive non-keyword identifier such as subject or course_class instead of a reserved keyword like class. Python reserves keywords exclusively for language syntax.',
+    whenUseful: 'Avoiding keyword collisions matters when modeling domain data (for example, school classes, object types, or import batches) in APIs and ORMs.',
+    preventionTip: 'If a variable name turns the same color as if or def in your editor, rename it or append a descriptive noun like user_class.',
   },
   {
     id: 'dbg-low-008',
@@ -102,6 +123,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Variable names cannot begin with a number; use first_score.',
     solution: `first_score = 100\nprint(first_score)`,
     explanation: 'Python identifiers must start with a letter or underscore.',
+    howUsed: 'Start variable names with a letter or underscore, such as first_score or score_1, rather than a leading digit. Digits are allowed anywhere after the first character.',
+    whenUseful: 'Valid snake_case naming is needed whenever tracking numbered steps, ranked results, or versioned fields in scripts and data models.',
+    preventionTip: 'Spell out ordinals (first_, second_) or place numbers at the end (score_1) when naming variables.',
   },
   {
     id: 'dbg-low-009',
@@ -115,6 +139,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Indent the body of greet() by 4 spaces.',
     solution: `def greet():\n    print("Hello!")\n\ngreet()`,
     explanation: 'Statements inside a function block must be indented consistently.',
+    howUsed: 'Indent every statement belonging to a function body by 4 spaces (def greet(): followed by 4-space indented print("Hello!")). Python uses indentation rather than braces to define scope.',
+    whenUseful: 'Consistent 4-space indentation keeps multi-line functions, nested conditionals, and class methods readable and syntactically valid.',
+    preventionTip: 'Configure your editor to insert 4 spaces on Tab and run a formatter like Black or Ruff on save.',
   },
   {
     id: 'dbg-low-010',
@@ -128,6 +155,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Align print(x) to the same 4-space indentation as x = i * 2.',
     solution: `for i in range(3):\n    x = i * 2\n    print(x)`,
     explanation: 'Statements in the same block must share identical indentation.',
+    howUsed: 'Align all sibling statements inside a loop body to the exact same column (4 spaces here for both x = i * 2 and print(x)). Only a new nested block should add another 4 spaces.',
+    whenUseful: 'Multi-step loops that compute intermediate values and log or store them rely on uniform indentation so every line runs in the same loop scope.',
+    preventionTip: 'Enable visible whitespace guides in your editor so accidental extra spaces in a block are easy to spot.',
   },
   {
     id: 'dbg-low-011',
@@ -141,6 +171,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Top-level statements must start at column 0.',
     solution: `x = 10\ny = 20\nprint(x + y)`,
     explanation: 'Top-level lines cannot be indented without a parent block.',
+    howUsed: 'Start module-level statements at column 0 with zero leading spaces. Indentation is only valid immediately after a colon-terminated header.',
+    whenUseful: 'Clean top-level alignment is essential in scripts, module constants, and entry-point files where configuration variables are defined at module scope.',
+    preventionTip: 'Watch for stray spaces when copy-pasting lines and use format-on-save to snap top-level statements back to column 0.',
   },
   {
     id: 'dbg-low-012',
@@ -154,6 +187,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Indent print("Go") by 4 spaces.',
     solution: `ready = True\nif ready:\n    print("Go")`,
     explanation: 'Every colon-terminated block requires at least one indented statement.',
+    howUsed: 'After if ready:, indent the controlled statement (print("Go")) by 4 spaces so Python knows it belongs to the conditional branch.',
+    whenUseful: 'Guard clauses and feature-flag checks depend on proper indentation so side effects only execute when the condition is true.',
+    preventionTip: 'Check that the line immediately after any colon is indented 4 spaces deeper than the header.',
   },
   {
     id: 'dbg-low-013',
@@ -167,6 +203,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Compare username with user_name.',
     solution: `username = "Vinay"\nprint(username)`,
     explanation: 'Variable names are exact; user_name was never defined.',
+    howUsed: 'Reference the exact identifier that was assigned (username in both lines) rather than a slightly different spelling like user_name. Python treats every distinct spelling as a separate name.',
+    whenUseful: 'Consistent naming across assignments and lookups prevents runtime crashes in user-profile handlers, form processors, and data transforms.',
+    preventionTip: 'Use your editor\'s autocomplete and static linter (e.g., Pylance or Ruff F821) to catch undefined variable typos before execution.',
   },
   {
     id: 'dbg-low-014',
@@ -180,6 +219,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Python is case-sensitive; use lowercase print.',
     solution: `print("OK")`,
     explanation: 'Built-in print() is all lowercase.',
+    howUsed: 'Call Python\'s built-in print() function in all lowercase. Because Python identifiers are case-sensitive, Print is treated as an undefined name.',
+    whenUseful: 'Accurate casing is required whenever calling built-in functions (print, len, sum, range) for logging, debugging, or CLI output.',
+    preventionTip: 'Keep built-in function names lowercase and watch for auto-capitalization or squiggly undefined-name warnings in your editor.',
   },
   {
     id: 'dbg-low-015',
@@ -193,6 +235,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Booleans in Python are capitalized: True and False.',
     solution: `active = True\nif active:\n    print("Active")`,
     explanation: 'true is not defined in Python; use True.',
+    howUsed: 'Write boolean literals in Python with a capital first letter: True and False. Lowercase true is not a keyword and raises NameError unless defined as a variable.',
+    whenUseful: 'Booleans represent flags, feature toggles, and status checks throughout web apps, CLI options, and unit tests.',
+    preventionTip: 'Remember that Python\'s three capitalized built-in constants are True, False, and None—especially when switching from JavaScript or JSON.',
   },
   {
     id: 'dbg-low-016',
@@ -206,6 +251,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Python uses None (capital N), not null.',
     solution: `token = None\nif token is None:\n    print("Empty")`,
     explanation: 'Python represents null with None.',
+    howUsed: 'Assign None (capital N) to represent an absent or uninitialized value, and check for it with is None. Python does not have a built-in null keyword.',
+    whenUseful: 'None is widely used for default function arguments, optional API fields, and uninitialized cache or session tokens.',
+    preventionTip: 'When translating JSON or JavaScript snippets into Python, replace null with None and check it with is None.',
   },
   {
     id: 'dbg-low-017',
@@ -219,6 +267,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Define count = 5 before calling print(count).',
     solution: `count = 5\nprint(count)`,
     explanation: 'Python executes top-to-bottom; variables must be assigned before use.',
+    howUsed: 'Assign count = 5 on an earlier line before reading print(count). Python evaluates statements sequentially from top to bottom at runtime.',
+    whenUseful: 'Proper initialization order is critical when setting up counters, accumulators, or configuration values before loops and functions read them.',
+    preventionTip: 'Initialize variables at the top of the scope where they are needed, and heed linter warnings about used-before-assignment.',
   },
   {
     id: 'dbg-low-018',
@@ -232,6 +283,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Wrap Hyderabad in quotes: "Hyderabad".',
     solution: `city = "Hyderabad"\nprint(city)`,
     explanation: 'Without quotes, Python treats Hyderabad as a variable name.',
+    howUsed: 'Wrap literal text in quotes ("Hyderabad") so Python creates a str object instead of looking up a variable named Hyderabad.',
+    whenUseful: 'Quoting text literals is fundamental whenever storing city names, status labels, URLs, or SQL/API string values.',
+    preventionTip: 'Check syntax highlighting: string literals appear in your theme\'s string color, whereas unquoted words look like identifiers.',
   },
   {
     id: 'dbg-low-019',
@@ -245,6 +299,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Convert score with str(score) or use an f-string.',
     solution: `score = 95\nprint(f"Score: {score}")`,
     explanation: 'Python does not implicitly convert int to str with +.',
+    howUsed: 'Use an f-string like f"Score: {score}" (or str(score) with +) to combine text and numbers into a single string. Python never coerces an int to str during + concatenation.',
+    whenUseful: 'Formatting numbers into readable strings is everyday work for log lines, user-facing messages, reports, and error descriptions.',
+    preventionTip: 'Prefer f-strings when mixing text and non-string values so Python handles conversion cleanly and readably.',
   },
   {
     id: 'dbg-low-020',
@@ -258,6 +315,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Convert order_id to str(order_id) before indexing.',
     solution: `order_id = 9421\nprint(str(order_id)[0])`,
     explanation: 'Integers are not subscriptable; convert to str first.',
+    howUsed: 'Convert the integer with str(order_id) before applying [0] to access its first character. Only sequence types like str, list, and tuple support bracket indexing.',
+    whenUseful: 'Digit-by-digit inspection is useful when extracting prefixes from postal codes, order IDs, or formatted numeric codes.',
+    preventionTip: 'Ask whether a value is a number for math or a string of digits for slicing; store IDs as strings if you need character indexing.',
   },
   {
     id: 'dbg-low-021',
@@ -271,6 +331,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use int(price) * int(qty).',
     solution: `price = "20"\nqty = "3"\nprint(int(price) * int(qty))`,
     explanation: 'Strings cannot be multiplied by each other; cast to int first.',
+    howUsed: 'Cast numeric strings with int(price) and int(qty) (or float() for decimals) before multiplying them. The * operator only multiplies numbers or repeats a string by a single integer.',
+    whenUseful: 'Casting string inputs to numbers is essential when reading values from input(), CSV files, environment variables, or web form payloads.',
+    preventionTip: 'Convert user or file inputs to int or float right at the boundary where you read them, before doing any arithmetic.',
   },
   {
     id: 'dbg-low-022',
@@ -284,6 +347,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Convert num to str(num) before calling len().',
     solution: `num = 12345\nprint(len(str(num)))`,
     explanation: 'len() only works on sequences/collections, not ints.',
+    howUsed: 'Convert the integer to a string with str(num) before calling len(str(num)) to count its digits. Built-in len() only accepts sized collections or sequences.',
+    whenUseful: 'Checking digit length via len(str(num)) is handy for validating PINs, ZIP codes, or fixed-width numeric identifiers.',
+    preventionTip: 'Remember that len() measures elements in a container or characters in a string—not the magnitude or digits of a raw int.',
   },
   {
     id: 'dbg-low-023',
@@ -297,6 +363,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Pass the second argument 4: add(3, 4).',
     solution: `def add(a, b):\n    return a + b\nprint(add(3, 4))`,
     explanation: 'add() requires 2 positional arguments.',
+    howUsed: 'Pass one argument for each required parameter in the function signature: add(3, 4) matches def add(a, b):. Unless a parameter has a default value, omitting it raises TypeError.',
+    whenUseful: 'Matching function signatures is fundamental when calling helper functions, library APIs, or class methods across modules.',
+    preventionTip: 'Check your IDE\'s parameter hint popup when calling a function, or add default values if a parameter is meant to be optional.',
   },
   {
     id: 'dbg-low-024',
@@ -310,6 +379,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Strip "px" using raw.replace("px", "") before calling int().',
     solution: `raw = "42px"\nnum = int(raw.replace("px", ""))\nprint(num)`,
     explanation: 'int() raises ValueError when given non-digit characters.',
+    howUsed: 'Clean non-numeric suffixes or whitespace first—such as raw.replace("px", "") or .strip("px")—before passing the string to int(). int() only parses optional sign and base-10 digits.',
+    whenUseful: 'Sanitizing unit suffixes ("px", "%", "$") before casting is common when scraping web pages, parsing CSS values, or cleaning messy CSV exports.',
+    preventionTip: 'Strip expected units or validate with .isdigit() before calling int() on external string data.',
   },
   {
     id: 'dbg-low-025',
@@ -323,6 +395,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Convert with float("9.8") first, then int(...).',
     solution: `val = int(float("9.8"))\nprint(val)`,
     explanation: 'int() cannot parse decimal points directly from strings.',
+    howUsed: 'Parse a decimal string with float("9.8") first, then pass that float to int(...) to truncate toward zero. Calling int("9.8") directly fails because "." is not a valid integer digit.',
+    whenUseful: 'Two-step int(float(s)) parsing is useful when ingesting numeric strings from APIs or spreadsheets that include ".0" or decimal ratings.',
+    preventionTip: 'Use float() whenever an incoming numeric string might contain a decimal point, even if you ultimately want an integer.',
   },
   {
     id: 'dbg-low-026',
@@ -336,6 +411,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Guard with if 99 in nums: nums.remove(99).',
     solution: `nums = [1, 2, 3]\nif 99 in nums:\n    nums.remove(99)\nprint(nums)`,
     explanation: 'list.remove(x) raises ValueError if x is not in the list.',
+    howUsed: 'Check membership with if 99 in nums: before calling nums.remove(99). Unlike set.discard(), list.remove() raises ValueError whenever the target item is absent.',
+    whenUseful: 'Guarding .remove() is important when pruning optional tags, revoked permissions, or cached items that may already have been deleted.',
+    preventionTip: 'Always guard list.remove(x) with an in check—or use a set with .discard(x) if order and duplicates do not matter.',
   },
   {
     id: 'dbg-low-027',
@@ -349,6 +427,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'A 3-item list has indices 0, 1, 2 (or use -1).',
     solution: `fruits = ["apple", "banana", "cherry"]\nprint(fruits[-1])`,
     explanation: 'Python lists are 0-indexed; index 3 is out of range.',
+    howUsed: 'Use negative index -1 (fruits[-1]) to get the last element, or len(fruits) - 1 (index 2 for a 3-item list). Valid positive indices run from 0 to len(list) - 1.',
+    whenUseful: 'Accessing the last element safely with [-1] is common when reading the latest log entry, last path segment, or top item on a stack.',
+    preventionTip: 'Use [-1] for the last item instead of hardcoding a length-based index, and remember Python indexing starts at 0.',
   },
   {
     id: 'dbg-low-028',
@@ -362,6 +443,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use range(len(colors)).',
     solution: `colors = ["red", "green", "blue"]\nfor i in range(len(colors)):\n    print(colors[i])`,
     explanation: 'Valid indices stop at len(colors) - 1.',
+    howUsed: 'Pass range(len(colors)) without + 1 so i stops at len(colors) - 1, or iterate directly with for color in colors:. range(n) already generates 0 through n - 1.',
+    whenUseful: 'Accurate index bounds prevent crashes when iterating over parallel lists, matrix rows, or paginated results.',
+    preventionTip: 'Prefer iterating directly over elements (for item in items:) or using enumerate(items) instead of range(len(items)).',
   },
   {
     id: 'dbg-low-029',
@@ -375,6 +459,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Check if stack: before popping, else print("Empty").',
     solution: `stack = []\nprint(stack.pop() if stack else "Empty")`,
     explanation: 'Calling .pop() on an empty list raises IndexError.',
+    howUsed: 'Check truthiness of the list (if stack:) before calling stack.pop(), returning a fallback like "Empty" when the list is empty. An empty list is falsy in Python.',
+    whenUseful: 'Guarding .pop() is essential in task queues, undo stacks, and breadth-first/depth-first graph traversals when the container may be empty.',
+    preventionTip: 'Never call .pop() on a list whose non-emptiness is not guaranteed without an if container: guard.',
   },
   {
     id: 'dbg-low-030',
@@ -388,6 +475,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Check len(word) > 4 before indexing word[4].',
     solution: `word = "Hi"\nprint(word[4] if len(word) > 4 else "?")`,
     explanation: 'Indexing past len(word) - 1 raises IndexError.',
+    howUsed: 'Verify len(word) > 4 before indexing word[4], and provide a fallback value when the string is shorter. String indices follow the same 0 to len(s) - 1 bounds as lists.',
+    whenUseful: 'Bounds-checking character positions is useful when parsing fixed-column text, checking file extensions, or extracting initials from short inputs.',
+    preventionTip: 'Check len(s) > index (or use slicing like s[4:5], which never raises IndexError) when inspecting arbitrary-length strings.',
   },
   {
     id: 'dbg-low-031',
@@ -401,6 +491,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use user.get("role", "guest").',
     solution: `user = {"name": "Ada"}\nprint(user.get("role", "guest"))`,
     explanation: 'dict.get(key, default) avoids KeyError.',
+    howUsed: 'Use user.get("role", "guest") instead of user["role"] when a key might be missing. If "role" is absent, .get() returns the second argument ("guest") instead of raising KeyError.',
+    whenUseful: 'dict.get() with a default is heavily used when reading optional JSON fields, environment config dictionaries, and user preference objects.',
+    preventionTip: 'Use d.get(key, default) whenever a dictionary key is optional, reserving d[key] for keys guaranteed to exist.',
   },
   {
     id: 'dbg-low-032',
@@ -414,6 +507,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Dictionary keys are case-sensitive ("app", not "App").',
     solution: `cfg = {"app": "PythonLab"}\nprint(cfg["app"])`,
     explanation: '"App" and "app" are different keys.',
+    howUsed: 'Match the exact casing of the dictionary key ("app" rather than "App"). Python string keys are compared case-sensitively by exact character match.',
+    whenUseful: 'Exact key casing matters when reading JSON API responses, HTTP headers (when stored in plain dicts), and configuration dictionaries.',
+    preventionTip: 'Normalize incoming dictionary keys (e.g., .lower()) at ingestion or define key constants so casing never drifts.',
   },
   {
     id: 'dbg-low-033',
@@ -427,6 +523,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use d.pop("temp", None).',
     solution: `d = {"a": 1}\nd.pop("temp", None)\nprint(d)`,
     explanation: 'del d[missing] raises KeyError; d.pop(k, None) is safe.',
+    howUsed: 'Call d.pop("temp", None) to remove a key if it exists and silently return None if it does not. Passing a default to .pop() prevents KeyError on missing keys.',
+    whenUseful: 'Safe key removal is useful when stripping temporary or sensitive fields (like "password" or "temp") from dictionaries before logging or serializing.',
+    preventionTip: 'Prefer d.pop(key, None) over del d[key] whenever you are not certain the key is present.',
   },
   {
     id: 'dbg-low-034',
@@ -440,6 +539,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Pass "guest" as default: profile.get("nickname", "guest").upper().',
     solution: `profile = {"name": "Sam"}\nprint(profile.get("nickname", "guest").upper())`,
     explanation: 'dict.get() returns None when omitted, and None has no .upper().',
+    howUsed: 'Supply a string default to .get()—such as profile.get("nickname", "guest").upper()—so .upper() is always called on a str instead of None.',
+    whenUseful: 'Chaining string methods onto optional dictionary lookups is common when normalizing user names, tags, or query parameters from API payloads.',
+    preventionTip: 'Always pass an appropriate empty or fallback value (like "" or "guest") to .get() before chaining string or list methods.',
   },
   {
     id: 'dbg-low-035',
@@ -453,6 +555,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Python lists use .append(), not .push().',
     solution: `nums = [1, 2, 3]\nnums.append(4)\nprint(nums)`,
     explanation: 'Lists do not have a push() method in Python.',
+    howUsed: 'Use nums.append(4) to add a single element to the end of a Python list. Unlike JavaScript arrays, Python lists use .append() instead of .push().',
+    whenUseful: 'Building result lists in loops, collecting batch items, and appending log records are everyday uses of list.append().',
+    preventionTip: 'Keep Python\'s list method names (.append, .extend, .pop) in mind when switching from JavaScript or other languages.',
   },
   {
     id: 'dbg-low-036',
@@ -466,6 +571,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Python uses the built-in function len(text), not .length.',
     solution: `text = "hello"\nprint(len(text))`,
     explanation: 'Strings do not have a .length attribute in Python.',
+    howUsed: 'Call the built-in len(text) function to get the number of characters in a string or items in a collection. Python does not expose a .length property.',
+    whenUseful: 'len() is used everywhere for input-length validation, pagination checks, and loop bounds across strings, lists, tuples, and dicts.',
+    preventionTip: 'Remember that Python uses the unified built-in len(obj) function rather than .length or .size() attributes.',
   },
   {
     id: 'dbg-low-037',
@@ -479,6 +587,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use: print(total / count if count != 0 else 0).',
     solution: `total = 100\ncount = 0\nprint(total / count if count != 0 else 0)`,
     explanation: 'Always guard division when the denominator can be 0.',
+    howUsed: 'Guard the division with a conditional check like total / count if count != 0 else 0 before evaluating /. If the denominator is 0, return a safe fallback instead.',
+    whenUseful: 'Zero-divisor guards are essential in analytics, conversion-rate calculations, and progress percentages when counts start at 0.',
+    preventionTip: 'Whenever a variable acts as a denominator, explicitly handle the == 0 case before dividing.',
   },
   {
     id: 'dbg-low-038',
@@ -492,6 +603,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Return 0.0 if not nums.',
     solution: `def average(nums):\n    return sum(nums) / len(nums) if nums else 0.0\n\nprint(average([]))`,
     explanation: 'Dividing by len([]) divides by 0.',
+    howUsed: 'Check if nums: (or len(nums) > 0) before dividing sum(nums) / len(nums), returning 0.0 when the list is empty.',
+    whenUseful: 'Empty-collection guards prevent crashes in summary statistics, rating averages, and dashboard metrics when no records match a filter.',
+    preventionTip: 'Always include an empty-list test case (like []) when writing functions that divide by len(items).',
   },
   {
     id: 'dbg-low-039',
@@ -505,6 +619,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Check if step == 0 before computing n % step.',
     solution: `n, step = 10, 0\nprint(n % step if step != 0 else "Invalid step")`,
     explanation: 'Modulo (%) by zero raises ZeroDivisionError.',
+    howUsed: 'Check step != 0 before computing n % step, returning an error message or fallback if step is 0. Modulo performs division under the hood and fails on 0 just like /.',
+    whenUseful: 'Guarding modulo is important for pagination, wrap-around indexing, and periodic progress logging where step sizes come from user input or config.',
+    preventionTip: 'Treat % and // with the same zero-denominator checks you use for /.',
   },
   {
     id: 'dbg-low-040',
@@ -518,6 +635,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Python’s standard math module is named math, not maths.',
     solution: `from math import sqrt\nprint(sqrt(16))`,
     explanation: 'Check exact standard library module spelling.',
+    howUsed: 'Import from Python\'s standard math module using its exact singular name: from math import sqrt.',
+    whenUseful: 'Accurate module names are required whenever importing standard library utilities like math, json, pathlib, or datetime.',
+    preventionTip: 'Let your IDE\'s import autocomplete suggest module names and watch for unresolved-import warnings.',
   },
   {
     id: 'dbg-low-041',
@@ -531,6 +651,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Counter starts with an uppercase C.',
     solution: `from collections import Counter\nprint(Counter("aa")["a"])`,
     explanation: 'Python imports are case-sensitive.',
+    howUsed: 'Import classes with their exact PascalCase name, such as from collections import Counter. Python treats counter and Counter as completely different symbols.',
+    whenUseful: 'Counter is frequently used for word frequencies, vote tallying, and histogram counts in data processing and backend services.',
+    preventionTip: 'Remember that class names in Python standard library modules (Counter, defaultdict vs Path, Enum) follow exact casing; use IDE autocomplete.',
   },
   {
     id: 'dbg-low-042',
@@ -544,6 +667,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'The function in math is named ceil, not ceiling.',
     solution: `from math import ceil\nprint(ceil(3.2))`,
     explanation: 'Use exact symbol name math.ceil.',
+    howUsed: 'Import the exact symbol name provided by the module: from math import ceil. Calling ceil(3.2) rounds up to the nearest integer.',
+    whenUseful: 'math.ceil is handy for calculating page counts, batch sizes, and resource allocations where any remainder requires an extra unit.',
+    preventionTip: 'Verify unfamiliar standard library function names with your editor\'s autocomplete or help(math) instead of guessing.',
   },
   {
     id: 'dbg-low-043',
@@ -557,6 +683,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use true division / instead of floor division //.',
     solution: `a, b = 2, 3\nprint((a + b) / 2)`,
     explanation: '// truncates the fractional part.',
+    howUsed: 'Use single-slash true division / ((a + b) / 2) when you want a floating-point result with decimals. Double-slash // performs floor division and discards the remainder.',
+    whenUseful: 'True division is essential for averages, percentages, currency ratios, and scientific calculations where fractional precision matters.',
+    preventionTip: 'Reserve // strictly for integer quotient needs (like index math or pagination) and default to / for general arithmetic.',
   },
   {
     id: 'dbg-low-044',
@@ -570,6 +699,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Add return result inside double().',
     solution: `def double(n):\n    return n * 2\n\nprint(double(7))`,
     explanation: 'Functions without return implicitly return None.',
+    howUsed: 'Include a return statement (return n * 2) to send the computed value back to the caller. Without return, a Python function finishes and implicitly returns None.',
+    whenUseful: 'Returning values lets helper functions be composed, unit-tested, and reused across calculations instead of only printing to the console.',
+    preventionTip: 'Whenever a function computes a value for its caller, verify it ends with return before printing or testing it.',
   },
   {
     id: 'dbg-low-045',
@@ -583,6 +715,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Use += instead of =.',
     solution: `total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)`,
     explanation: 'total = i overwrites total on every iteration.',
+    howUsed: 'Use the augmented assignment operator += (total += i) inside the loop to add each value onto the running total instead of overwriting it with =.',
+    whenUseful: 'Accumulator loops with += are used for summing shopping carts, aggregating metrics, and building running counts.',
+    preventionTip: 'Double-check accumulator updates inside loops to make sure you wrote += (or *=) rather than plain =.',
   },
   {
     id: 'dbg-low-046',
@@ -596,6 +731,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Strings are immutable; assign s = s.strip().',
     solution: `s = "  python  "\ns = s.strip()\nprint(repr(s))`,
     explanation: 's.strip() returns a new string and leaves s unchanged.',
+    howUsed: 'Reassign the result back to the variable (s = s.strip()) because strings in Python are immutable. Calling s.strip() alone creates a trimmed string and immediately discards it.',
+    whenUseful: 'Trimming whitespace from user input, CSV cells, and config values is a standard first step before validation or database lookup.',
+    preventionTip: 'Remember that all Python str methods return a new string—always assign or pass the return value.',
   },
   {
     id: 'dbg-low-047',
@@ -609,6 +747,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Wrap (50 + 50) in parentheses before multiplying by 0.10.',
     solution: `bill = (50 + 50) * 0.10\nprint(bill)`,
     explanation: '* has higher precedence than +.',
+    howUsed: 'Wrap the addition in parentheses ((50 + 50) * 0.10) so Python sums the items before multiplying by the percentage. Without parentheses, * binds tighter than +.',
+    whenUseful: 'Explicit parentheses prevent subtle billing bugs in tax, tip, discount, and pricing formulas.',
+    preventionTip: 'Add parentheses whenever mixing + or - with * or / so the intended order of operations is unmistakable.',
   },
   {
     id: 'dbg-low-048',
@@ -622,6 +763,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'range(start, stop) excludes stop; use range(1, 6).',
     solution: `print(list(range(1, 6)))`,
     explanation: 'range(1, 5) stops at 4.',
+    howUsed: 'Pass stop + 1 as the second argument—range(1, 6)—to include 5. In Python, range(start, stop) is half-open: it includes start and excludes stop.',
+    whenUseful: 'Understanding exclusive upper bounds is critical for generating numbered pages, retry counts, and inclusive numeric ranges.',
+    preventionTip: 'Read range(a, b) as "from a up to, but not including, b" and add + 1 when you need an inclusive end.',
   },
   {
     id: 'dbg-low-049',
@@ -635,6 +779,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Assign lang = lang.upper().',
     solution: `lang = "python"\nlang = lang.upper()\nprint(lang)`,
     explanation: 'String methods return new strings.',
+    howUsed: 'Capture the return value of .upper() by assigning lang = lang.upper(). Because Python strings cannot be modified in place, calling lang.upper() without assignment leaves lang lowercase.',
+    whenUseful: 'Normalizing case with .upper() or .lower() is common for case-insensitive comparisons, currency codes, and status constants.',
+    preventionTip: 'Never call a string method as a standalone statement—always assign it or use it inside an expression.',
   },
   {
     id: 'dbg-low-050',
@@ -648,6 +795,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Increment n += 1 inside the while loop.',
     solution: `n = 1\nwhile n <= 3:\n    print(n)\n    n += 1`,
     explanation: 'Without updating n, n <= 3 stays True forever.',
+    howUsed: 'Update the loop variable inside the while body (n += 1) so the condition n <= 3 eventually becomes False and the loop terminates.',
+    whenUseful: 'Bounded while loops are used for polling with a max-attempt counter, pagination, and retry backoff loops.',
+    preventionTip: 'Every while loop should clearly show where its condition variable changes toward termination—or prefer a for loop when the count is known.',
   },
   {
     id: 'dbg-low-051',
@@ -661,6 +811,9 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Decrement n -= 1 instead of incrementing n += 1.',
     solution: `n = 3\nwhile n > 0:\n    print(n)\n    n -= 1`,
     explanation: 'Incrementing n moves away from 0, causing an infinite loop.',
+    howUsed: 'Update the loop variable toward the exit condition: since the loop runs while n > 0, decrement with n -= 1 so n reaches 0 and stops.',
+    whenUseful: 'Countdown while loops appear in retry timers, rate-limiters, and reverse-stepping algorithms.',
+    preventionTip: 'Check the sign of your loop condition against the direction of your update (+= vs -=) to ensure it moves toward termination.',
   },
   {
     id: 'dbg-low-052',
@@ -674,5 +827,8 @@ export const LOW_DEBUGGING_EXERCISES = [
     hint: 'Always decrement n -= 1 (remove the if n == 0 reset).',
     solution: `n = 2\nwhile n >= 0:\n    print(n)\n    n -= 1`,
     explanation: 'Resetting n = 0 when n == 0 keeps n >= 0 True forever.',
+    howUsed: 'Decrement n -= 1 unconditionally inside the while n >= 0: loop without resetting n = 0, so n steps from 0 to -1 and exits.',
+    whenUseful: 'Clean termination logic is vital in state machines, worker loops, and game loops so edge values (like 0) do not trap the program forever.',
+    preventionTip: 'Trace the final iteration (especially boundary values like 0) by hand to confirm the loop condition actually becomes False.',
   },
 ];

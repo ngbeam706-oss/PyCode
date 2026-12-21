@@ -23,6 +23,9 @@ print(add_tag("debug"))`,
 print(add_tag("python"))
 print(add_tag("debug"))`,
     explanation: 'Python evaluates default parameter values once when def runs, not per call. Using tags=None and creating a fresh list inside ensures isolation.',
+    howUsed: 'Set the default parameter to None in the function signature (tags=None), then initialize a new list inside the body with if tags is None: tags = [].',
+    whenUseful: 'Essential for any function or class method accepting an optional list, dict, or set parameter, such as accumulators, builders, or configuration helpers.',
+    preventionTip: 'Never use [], {}, or set() as a default parameter value; always default to None and instantiate inside the function.',
   },
   {
     id: 'dbg-med-002',
@@ -38,6 +41,9 @@ print([f(10) for f in funcs])`,
     solution: `funcs = [lambda x, i=i: x * i for i in range(4)]
 print([f(10) for f in funcs])`,
     explanation: 'Lambdas capture variables by reference (late binding), so all lambdas see i=3 after the loop ends. Binding i=i freezes each iteration value.',
+    howUsed: 'Add a default argument like i=i to the lambda parameter list (lambda x, i=i: x * i) so the current loop value is bound at definition time.',
+    whenUseful: 'Useful when generating callbacks, event handlers, or multiplier functions inside a for loop or list comprehension.',
+    preventionTip: 'Whenever you define a lambda or nested function inside a loop, bind loop variables via default arguments or functools.partial.',
   },
   {
     id: 'dbg-med-003',
@@ -64,6 +70,9 @@ def increment():
 
 print(increment())`,
     explanation: 'Assigning to total inside increment() makes Python treat total as a local variable throughout the function, causing UnboundLocalError before assignment.',
+    howUsed: 'Place global total at the top of the function before reading or modifying total, or pass total as a parameter and return the updated value.',
+    whenUseful: 'Needed when updating module-level state in small scripts, though passing state explicitly or using a class is preferred in larger applications.',
+    preventionTip: 'Avoid mutating module-level variables with += inside functions; pass values in and return results, or declare global explicitly.',
   },
   {
     id: 'dbg-med-004',
@@ -81,6 +90,9 @@ print(max(nums))`,
 print(sum(nums))
 print(max(nums))`,
     explanation: 'A generator is a single-use iterator. Once sum(nums) consumes it, max(nums) receives an empty iterator and raises ValueError (or 0 in some checks). A list supports multiple passes.',
+    howUsed: 'Use square brackets [x * 2 for x in range(4)] instead of parentheses to create a reusable list when you need to iterate more than once.',
+    whenUseful: 'Helpful in data processing pipelines where you compute multiple aggregations (like sum, max, and len) over the same sequence.',
+    preventionTip: 'Use a list comprehension instead of a generator expression whenever the resulting sequence will be consumed more than once.',
   },
   {
     id: 'dbg-med-005',
@@ -100,6 +112,9 @@ print(nums)`,
 nums = [n for n in nums if n % 2 != 0]
 print(nums)`,
     explanation: 'Removing elements shifts later items left, causing the iterator index to skip elements like 4 and 8.',
+    howUsed: 'Replace the in-place removal loop with a list comprehension that keeps only the elements matching your condition: nums = [n for n in nums if n % 2 != 0].',
+    whenUseful: 'Standard practice when filtering logs, records, or numeric datasets in Python without introducing subtle index-shift bugs.',
+    preventionTip: 'Never call .remove() or .pop() on a list you are currently iterating over; build a new filtered list instead.',
   },
   {
     id: 'dbg-med-006',
@@ -121,6 +136,9 @@ grid_copy = copy.deepcopy(grid)
 grid_copy[0][0] = 99
 print(grid[0][0])`,
     explanation: 'list.copy() only copies outer references; inner lists remain shared. deepcopy recursively duplicates nested lists.',
+    howUsed: 'Import the copy module and call copy.deepcopy(grid) to recursively clone both the outer list and all nested inner structures.',
+    whenUseful: 'Crucial when working with 2D matrices, game boards, or nested JSON payloads where mutations to a copy must not affect the original.',
+    preventionTip: 'Use copy.deepcopy() instead of .copy() or slicing [:] whenever your container holds mutable nested objects.',
   },
   {
     id: 'dbg-med-007',
@@ -138,6 +156,9 @@ print(matrix)`,
 matrix[0][1] = 5
 print(matrix)`,
     explanation: '[[0] * 3] * 3 repeats the same list reference three times. A comprehension builds three independent rows.',
+    howUsed: 'Construct nested grids with a list comprehension: [[0] * 3 for _ in range(3)], which evaluates [0] * 3 freshly on each iteration.',
+    whenUseful: 'Commonly used when initializing dynamic programming tables, adjacency matrices, or 2D game grids.',
+    preventionTip: 'Never multiply a list containing mutable objects like lists or dicts; use a list comprehension to create distinct instances.',
   },
   {
     id: 'dbg-med-008',
@@ -159,6 +180,9 @@ raw = '{"name": "Ada", "role": "admin"}'
 data = json.loads(raw)
 print(data["name"])`,
     explanation: 'JSON syntax strictly requires double quotes. Single quotes cause json.JSONDecodeError, which inherits from ValueError.',
+    howUsed: 'Wrap the JSON string in single quotes and use double quotes for all JSON keys and string values before passing it to json.loads().',
+    whenUseful: 'Applies whenever parsing API responses, configuration files, or serialized payloads with Python\'s json module.',
+    preventionTip: 'Always use double quotes in JSON strings, or serialize Python dicts with json.dumps() instead of str().',
   },
   {
     id: 'dbg-med-009',
@@ -176,6 +200,9 @@ print(first_key)`,
 first_key = next(iter(scores))
 print(first_key)`,
     explanation: 'In Python 3, dict.keys() returns a dynamic dict_keys view rather than a list, so it does not support indexing.',
+    howUsed: 'Pass the dictionary directly to iter() and next()—next(iter(scores))—or wrap scores.keys() in list() if you need random-access indexing.',
+    whenUseful: 'Useful when peeking at the first key of a dictionary without allocating a full list copy in memory.',
+    preventionTip: 'Remember that dict.keys(), .values(), and .items() return view objects in Python 3, not indexable lists.',
   },
   {
     id: 'dbg-med-010',
@@ -193,6 +220,9 @@ print(first, year)`,
 first, last, year, *_ = record
 print(first, year)`,
     explanation: 'Tuple unpacking requires exact length match unless a starred target collects remaining items.',
+    howUsed: 'Add a starred target like *_ (first, last, year, *_ = record) to absorb any extra trailing elements you do not need.',
+    whenUseful: 'Handy when unpacking CSV rows, database records, or function returns that may include extra metadata fields.',
+    preventionTip: 'Use starred unpacking (*rest or *_) whenever a tuple or sequence might contain more elements than your target variables.',
   },
   {
     id: 'dbg-med-011',
@@ -212,6 +242,9 @@ print(stock)`,
 stock = {item: qty for item, qty in stock.items() if qty > 0}
 print(stock)`,
     explanation: 'Mutating a dictionary size during iteration triggers RuntimeError. Building a filtered dict or iterating a snapshot avoids it.',
+    howUsed: 'Use a dictionary comprehension ({k: v for k, v in stock.items() if v > 0}) to create a new dictionary containing only the desired entries.',
+    whenUseful: 'Useful when pruning expired cache entries, zero-quantity inventory items, or null fields from API payloads.',
+    preventionTip: 'Never add or delete dictionary keys inside a loop over .items() or .keys(); use a dict comprehension or iterate over list(d.keys()).',
   },
   {
     id: 'dbg-med-012',
@@ -235,6 +268,9 @@ print(fact(5))`,
 
 print(fact(5))`,
     explanation: 'Without return, the recursive branch returns None implicitly, causing TypeError when multiplied by n.',
+    howUsed: 'Prefix the recursive expression with return (return n * fact(n - 1)) so each call passes its computed value back up the call stack.',
+    whenUseful: 'Required in all recursive algorithms—such as factorial, tree traversals, and divide-and-conquer searches—that combine child results.',
+    preventionTip: 'Check every execution path in a recursive function to confirm it explicitly ends with a return statement.',
   },
   {
     id: 'dbg-med-013',
@@ -256,6 +292,9 @@ text = "order-id: unknown"
 m = re.search(r"id: (\\d+)", text)
 print(m.group(1) if m else "No match")`,
     explanation: 're.search returns None when no match is found, so accessing .group(1) raises AttributeError.',
+    howUsed: 'Guard the match object with a conditional check (m.group(1) if m else "No match") before calling .group() or other Match methods.',
+    whenUseful: 'Essential when parsing logs, user input, or scraped text with regular expressions where patterns may not always match.',
+    preventionTip: 'Always check that the return value of re.search() or re.match() is not None before accessing .group().',
   },
   {
     id: 'dbg-med-014',
@@ -273,6 +312,9 @@ print(len(unique))`,
 unique = {tuple(p) for p in pairs}
 print(len(unique))`,
     explanation: 'Sets require hashable elements. Lists are mutable and unhashable, whereas tuples of ints are hashable.',
+    howUsed: 'Convert each inner list to a tuple inside a set comprehension: {tuple(p) for p in pairs}.',
+    whenUseful: 'Useful for deduplicating coordinate pairs, graph edges, or multi-column records.',
+    preventionTip: 'Convert mutable sequences like lists into immutable tuples before inserting them into a set or using them as dict keys.',
   },
   {
     id: 'dbg-med-015',
@@ -290,6 +332,9 @@ print(msg)`,
 msg = "{{'user': {}}}".format(name)
 print(msg)`,
     explanation: 'str.format treats { and } as placeholder delimiters. Literal braces must be written as {{ and }}.',
+    howUsed: 'Double any literal curly braces in a format string ({{ and }}) while keeping single braces {} for the value placeholders.',
+    whenUseful: 'Needed when generating JSON snippets, CSS rules, or code templates using .format() or f-strings.',
+    preventionTip: 'Escape literal { and } as {{ and }} inside .format() templates and f-strings, or use json.dumps() for JSON output.',
   },
   {
     id: 'dbg-med-016',
@@ -305,6 +350,9 @@ print(f"Hello, {user["name"]}!")`,
     solution: `user = {"name": "Sam"}
 print(f"Hello, {user['name']}!")`,
     explanation: 'Matching quotes inside f-string expressions prematurely terminate the outer string literal in Python <3.12 and older parsers.',
+    howUsed: 'Use single quotes inside the f-string dictionary lookup (f"Hello, {user[\'name\']}!") when the outer f-string uses double quotes.',
+    whenUseful: 'Common when formatting dictionary values or calling string methods directly inside f-strings across Python versions.',
+    preventionTip: 'Alternate quote styles between the outer f-string and any inner string expressions for clarity and compatibility.',
   },
   {
     id: 'dbg-med-017',
@@ -326,6 +374,9 @@ if (n & 1) == 0:
 else:
     print("odd")`,
     explanation: 'n & 1 == 0 is parsed as n & (1 == 0) which evaluates to 4 & 0 == 0, printing odd!',
+    howUsed: 'Wrap the bitwise operation in parentheses—(n & 1) == 0—so it evaluates before the == comparison.',
+    whenUseful: 'Important when writing bitmask checks, permission flags, or low-level parity checks in Python.',
+    preventionTip: 'Always parenthesize bitwise (&, |, ^) expressions when combining them with comparison operators (==, !=, <, >).',
   },
   {
     id: 'dbg-med-018',
@@ -352,6 +403,9 @@ print(contains([1, 2, 3], 3))`,
 
 print(contains([1, 2, 3], 3))`,
     explanation: 'Returning False on the first mismatch prevents checking subsequent elements.',
+    howUsed: 'Keep only the positive match return inside the loop, and place return False after the loop finishes.',
+    whenUseful: 'Standard pattern for linear search, validation checks, and any "does any item match" predicate function.',
+    preventionTip: 'Never place an early-exit negative return inside an else branch of a search loop; wait until the loop completes.',
   },
   {
     id: 'dbg-med-019',
@@ -373,6 +427,9 @@ greet(True)`,
 
 greet(True)`,
     explanation: 'Python 3 forbids mixing tabs and spaces for indentation in the same block, raising TabError.',
+    howUsed: 'Indent every block consistently with 4 spaces per level and remove any literal tab characters.',
+    whenUseful: 'Prevents syntax and indentation failures when collaborating across editors or pasting code snippets.',
+    preventionTip: 'Configure your editor to insert 4 spaces when pressing Tab and enable visible whitespace.',
   },
   {
     id: 'dbg-med-020',
@@ -394,6 +451,9 @@ print(average([]))`,
 
 print(average([]))`,
     explanation: 'Guarding against empty input avoids ZeroDivisionError when len(nums) is 0.',
+    howUsed: 'Add an early guard at the start of the function—if not nums: return 0—before dividing by len(nums).',
+    whenUseful: 'Essential in analytics, metrics, and reporting functions where input lists or query results can legitimately be empty.',
+    preventionTip: 'Always check for an empty collection before dividing by its length.',
   },
   {
     id: 'dbg-med-021',
@@ -409,6 +469,9 @@ print(counter("aba")["a"])`,
     solution: `from collections import Counter
 print(Counter("aba")["a"])`,
     explanation: 'Python identifiers are case-sensitive; the class is collections.Counter.',
+    howUsed: 'Import the class with exact PascalCase spelling: from collections import Counter.',
+    whenUseful: 'Counter is widely used for frequency counting, histograms, and finding the most common items in logs or text.',
+    preventionTip: 'Pay attention to PascalCase for standard library classes (like Counter, defaultdict, deque) since Python imports are case-sensitive.',
   },
   {
     id: 'dbg-med-022',
@@ -424,6 +487,9 @@ print(sqrt(16))`,
     solution: `from math import sqrt, factorial
 print(sqrt(16))`,
     explanation: 'Importing an attribute that does not exist in the target module raises ImportError.',
+    howUsed: 'Verify the exact names exported by the module and remove any nonexistent symbol from the from ... import ... statement.',
+    whenUseful: 'Helps quickly resolve broken imports after refactoring modules or upgrading third-party packages.',
+    preventionTip: 'Use your IDE\'s autocomplete or check dir(module) before importing specific symbols from a module.',
   },
   {
     id: 'dbg-med-023',
@@ -446,6 +512,9 @@ while n > 0:
     n -= 1
 print(out)`,
     explanation: 'Without n -= 1, n stays 3 forever, causing an infinite loop and timeout.',
+    howUsed: 'Update the loop control variable inside the while body (n -= 1) so the condition n > 0 eventually becomes False.',
+    whenUseful: 'Necessary in retry loops, countdowns, and pointer-advancing while loops where iteration count is not fixed by a for loop.',
+    preventionTip: 'Before running a while loop, verify that every branch inside the loop body moves the condition closer to termination.',
   },
   {
     id: 'dbg-med-024',
@@ -469,6 +538,9 @@ print(countdown(3))`,
 
 print(countdown(3))`,
     explanation: 'Calling countdown(n) never changes the state toward the base case n <= 0.',
+    howUsed: 'Pass a smaller subproblem argument to the recursive call (countdown(n - 1)) and use a defensive base case like if n <= 0: return [].',
+    whenUseful: 'Applies to every recursive algorithm, ensuring it converges to the base case instead of exhausting the call stack.',
+    preventionTip: 'Always verify that each recursive call strictly reduces or simplifies its argument toward the base case.',
   },
   {
     id: 'dbg-med-025',
@@ -503,6 +575,9 @@ while left <= right:
         right -= 1
 print("done")`,
     explanation: 'Keeping track of pointer progress ensures termination; here if left < right is required for distinct elements, use left < right.',
+    howUsed: 'Compute the pair sum once (s = arr[left] + arr[right]) and ensure every branch either breaks or moves left += 1 or right -= 1.',
+    whenUseful: 'Core pattern for two-sum on sorted arrays, container-with-most-water, and palindrome checks.',
+    preventionTip: 'Ensure every conditional branch in a two-pointer while loop either breaks or advances at least one pointer.',
   },
   {
     id: 'dbg-med-026',
@@ -538,6 +613,9 @@ while lo <= hi:
     else:
         hi = mid - 1`,
     explanation: 'Setting lo = mid instead of mid + 1 stalls when lo + 1 == hi because (lo + hi) // 2 == lo.',
+    howUsed: 'Update lo = mid + 1 when nums[mid] < target (and hi = mid - 1 when greater) so the search interval strictly shrinks every iteration.',
+    whenUseful: 'Critical in binary search algorithms for fast O(log n) lookups over sorted datasets or search spaces.',
+    preventionTip: 'In standard inclusive binary search (while lo <= hi), always exclude mid by setting lo = mid + 1 or hi = mid - 1.',
   },
   {
     id: 'dbg-med-027',
@@ -555,6 +633,9 @@ print(port)`,
 port = config.get("db", {}).get("port", 5432)
 print(port)`,
     explanation: 'Chaining .get() with default values prevents KeyError when optional keys are absent.',
+    howUsed: 'Chain .get() calls with appropriate fallback defaults: config.get("db", {}).get("port", 5432).',
+    whenUseful: 'Ideal when reading optional settings from nested JSON configs, environment payloads, or third-party API responses.',
+    preventionTip: 'Use .get(key, default) instead of direct bracket indexing whenever a dictionary key might be missing.',
   },
   {
     id: 'dbg-med-028',
@@ -574,6 +655,9 @@ for ch in "abca":
     counts[ch] = counts.get(ch, 0) + 1
 print(counts["a"])`,
     explanation: 'counts[ch] += 1 reads counts[ch] first, which fails if ch is not yet in counts.',
+    howUsed: 'Assign counts[ch] = counts.get(ch, 0) + 1 so missing keys start at 0 before adding 1.',
+    whenUseful: 'Used whenever tallying frequencies, word counts, or event occurrences in dictionaries without importing Counter.',
+    preventionTip: 'Use dict.get(key, 0) + 1, collections.defaultdict(int), or collections.Counter instead of += 1 on a plain dict.',
   },
   {
     id: 'dbg-med-029',
@@ -591,6 +675,9 @@ print(diffs)`,
 diffs = [nums[i + 1] - nums[i] for i in range(len(nums) - 1)]
 print(diffs)`,
     explanation: 'When i reaches len(nums) - 1, i + 1 equals len(nums), raising IndexError.',
+    howUsed: 'Limit the loop range to range(len(nums) - 1) whenever you access both nums[i] and nums[i + 1].',
+    whenUseful: 'Common in time-series diffs, sliding windows, and adjacent-element comparisons.',
+    preventionTip: 'Subtract the lookahead offset from len(seq) in range(len(seq) - offset), or use zip(nums, nums[1:]).',
   },
   {
     id: 'dbg-med-030',
@@ -624,6 +711,9 @@ print(is_balanced(")("))`,
 
 print(is_balanced(")("))`,
     explanation: 'A closing parenthesis with an empty stack means the string is unbalanced and must return False immediately.',
+    howUsed: 'Check if not stack: return False right before calling stack.pop() when encountering a closing delimiter.',
+    whenUseful: 'Essential in parsers, expression evaluators, and bracket-matching validators.',
+    preventionTip: 'Always check that a stack or queue is non-empty before calling .pop().',
   },
   {
     id: 'dbg-med-031',
@@ -641,6 +731,9 @@ print(items)`,
 nums = sorted(int(x) for x in items)
 print(nums)`,
     explanation: 'Python 3 does not allow < comparisons between str and int. Normalizing types before sorting fixes the TypeError.',
+    howUsed: 'Convert all elements to a common comparable type—such as sorted(int(x) for x in items)—before sorting.',
+    whenUseful: 'Useful when cleaning and sorting mixed-type data from CSVs, user forms, or untyped JSON arrays.',
+    preventionTip: 'Normalize data types at ingestion time or pass a consistent key= function to sorted() and .sort().',
   },
   {
     id: 'dbg-med-032',
@@ -656,6 +749,9 @@ print("-".join(nums))`,
     solution: `nums = [1, 2, 3]
 print("-".join(str(n) for n in nums))`,
     explanation: '", ".join() expects every element of the iterable to be a str.',
+    howUsed: 'Pass a generator expression that converts each element to a string: "-".join(str(n) for n in nums).',
+    whenUseful: 'Frequently used when formatting IDs, scores, or numeric lists into CSV lines, URLs, or log messages.',
+    preventionTip: 'Convert non-string items with str(x) inside .join() whenever the iterable may contain ints, floats, or objects.',
   },
   {
     id: 'dbg-med-033',
@@ -685,6 +781,9 @@ print(u.greet())`,
 u = User("Mia")
 print(u.greet())`,
     explanation: 'Instance methods automatically receive the instance as the first argument (self).',
+    howUsed: 'Include self as the first parameter in every instance method definition: def greet(self):.',
+    whenUseful: 'Fundamental to all object-oriented Python classes where methods read or update instance attributes.',
+    preventionTip: 'Always write self as the first parameter of instance methods unless decorating with @staticmethod or @classmethod.',
   },
   {
     id: 'dbg-med-034',
@@ -702,6 +801,9 @@ print(cleaned)`,
 cleaned = [line.strip() for line in lines]
 print(cleaned)`,
     explanation: 'Lists do not have a .strip() method; strings do.',
+    howUsed: 'Iterate over the list with a comprehension ([line.strip() for line in lines]) to call .strip() on each string element.',
+    whenUseful: 'Standard pattern when cleaning lines read from a file or normalizing user-submitted lists of strings.',
+    preventionTip: 'Check whether a variable holds a single string or a collection of strings before calling string methods.',
   },
   {
     id: 'dbg-med-035',
@@ -719,6 +821,9 @@ print(res)`,
 res = sorted(nums, reverse=True)
 print(res)`,
     explanation: 'list.sort() returns None, so calling .reverse() on it raises AttributeError.',
+    howUsed: 'Use the built-in sorted(nums, reverse=True) to produce a new descending list in one expression without mutating the original.',
+    whenUseful: 'Handy when ranking leaderboards, sorting prices high-to-low, or chaining transformations cleanly.',
+    preventionTip: 'Remember that list.sort() and list.reverse() mutate in-place and return None; use sorted() when you need a return value.',
   },
   {
     id: 'dbg-med-036',
@@ -738,6 +843,9 @@ items.append(4)
 items.append(5)
 print(items)`,
     explanation: 'list.append() mutates the list in-place and returns None, so reassigning it loses the list reference.',
+    howUsed: 'Call items.append(4) as a standalone statement without assigning its return value back to items.',
+    whenUseful: 'Applies to all in-place list mutators (.append, .extend, .insert, .sort, .reverse) when building collections incrementally.',
+    preventionTip: 'Never assign the result of .append() or other in-place list methods to a variable.',
   },
   {
     id: 'dbg-med-037',
@@ -755,6 +863,9 @@ print(whole)`,
 whole = int(float(val))
 print(whole)`,
     explanation: 'int() cannot directly parse decimal points in strings; float("3.14") parses it first.',
+    howUsed: 'Parse the decimal string with float(val) first, then convert to an integer with int(float(val)).',
+    whenUseful: 'Useful when ingesting numeric strings from forms, spreadsheets, or APIs that may include decimal points.',
+    preventionTip: 'Convert numeric strings containing decimals via float() before casting to int().',
   },
   {
     id: 'dbg-med-038',
@@ -782,6 +893,9 @@ else:
     grade = "C"
 print(grade)`,
     explanation: 'All compound statement headers (if, elif, else, for, while, def, class) require a trailing colon.',
+    howUsed: 'End every if, elif, else, loop, function, and class header line with a colon (:) before the indented block.',
+    whenUseful: 'Applies to every control-flow and definition block in Python.',
+    preventionTip: 'Check the end of the line reported by SyntaxError for a missing colon on compound statements.',
   },
   {
     id: 'dbg-med-039',
@@ -797,6 +911,9 @@ print(class)`,
     solution: `subject = "Physics"
 print(subject)`,
     explanation: 'class is a reserved Python keyword and cannot be used as an identifier.',
+    howUsed: 'Choose a descriptive non-keyword variable name such as subject, course_class, or class_name.',
+    whenUseful: 'Avoids syntax errors when modeling domain concepts like school classes, types, or imports in Python.',
+    preventionTip: 'Never name variables after Python reserved keywords (class, def, return, import, global, etc.); append a noun or underscore if needed.',
   },
   {
     id: 'dbg-med-040',
@@ -814,6 +931,9 @@ if status = "ok":
 if status == "ok":
     print("ready")`,
     explanation: 'In Python, = is assignment and cannot appear directly in an if condition without walrus :=.',
+    howUsed: 'Use the double-equals operator (==) inside if and while conditions to test for equality.',
+    whenUseful: 'Applies to all conditional branching, assertions, and filter expressions.',
+    preventionTip: 'Read if conditions carefully to ensure you wrote == for comparison rather than = for assignment.',
   },
   {
     id: 'dbg-med-041',
@@ -835,6 +955,9 @@ print(calc(5))`,
 
 print(calc(5))`,
     explanation: 'Statements in the same block must share identical indentation.',
+    howUsed: 'Align all sibling statements in the same block (such as y = x * 2 and return y) to the exact same column.',
+    whenUseful: 'Required for every Python function, loop, and conditional block to parse and execute properly.',
+    preventionTip: 'Use consistent 4-space indentation and let your editor auto-format or highlight mismatched indent guides.',
   },
   {
     id: 'dbg-med-042',
@@ -856,6 +979,9 @@ print(pick([], 2))`,
 
 print(pick([], 2))`,
     explanation: 'Modulo by 0 raises ZeroDivisionError just like division by 0.',
+    howUsed: 'Check if not items: return None before computing idx % len(items).',
+    whenUseful: 'Important in round-robin schedulers, carousel/pagination indices, and hash-bucket lookups where collections may be empty.',
+    preventionTip: 'Guard both / and % operations against empty collections or zero divisors before executing them.',
   },
   {
     id: 'dbg-med-043',
@@ -877,6 +1003,9 @@ if role in ("admin", "editor"):
 else:
     print("denied")`,
     explanation: 'Non-empty strings are truthy in Python, so (role == "admin") or "editor" always passes.',
+    howUsed: 'Use membership testing with a tuple or set—role in ("admin", "editor")—or write both full comparisons (role == "admin" or role == "editor").',
+    whenUseful: 'Critical in authorization checks, input validation, and filtering logic where multiple valid values are allowed.',
+    preventionTip: 'Use x in (a, b) when checking a variable against multiple values instead of chaining bare literals with or.',
   },
   {
     id: 'dbg-med-044',
@@ -892,6 +1021,9 @@ print(pct)`,
     solution: `pct = (3 / 4) * 100
 print(pct)`,
     explanation: '3 // 4 evaluates to 0, whereas 3 / 4 evaluates to 0.75.',
+    howUsed: 'Use single-slash true division (3 / 4) whenever you need a floating-point ratio or percentage, reserving // for integer quotient division.',
+    whenUseful: 'Essential in financial calculations, progress percentages, and scientific ratios.',
+    preventionTip: 'Use / for ratios and percentages, and only use // when you intentionally want floor integer division.',
   },
   {
     id: 'dbg-med-045',
@@ -909,6 +1041,9 @@ print(a is b)`,
 b = "python"
 print(a == b)`,
     explanation: 'is checks whether two variables point to the exact same object in memory; == compares their values.',
+    howUsed: 'Use == to compare values of strings, numbers, lists, or dicts, and reserve is strictly for None, True, False, or sentinel objects.',
+    whenUseful: 'Prevents subtle bugs when comparing dynamically built strings or integers outside Python\'s small-int cache.',
+    preventionTip: 'Use == for value equality and only use is when checking identity against None or a specific singleton.',
   },
   {
     id: 'dbg-med-046',
@@ -926,6 +1061,9 @@ print(sum(nums))`,
 nums = [1, 2, 3]
 print(sum(nums))`,
     explanation: 'Assigning to sum binds it to an int in the current scope, causing TypeError: int object is not callable.',
+    howUsed: 'Name accumulator variables total or subtotal instead of sum so Python\'s built-in sum() function remains accessible.',
+    whenUseful: 'Prevents shadowing built-ins like sum, list, dict, str, id, or type in data-processing scripts and notebooks.',
+    preventionTip: 'Avoid naming variables after Python built-in functions or types (sum, list, dict, min, max, id).',
   },
   {
     id: 'dbg-med-047',
@@ -945,6 +1083,9 @@ print(dt.year)`,
 dt = datetime.strptime("2026-05-14", "%Y-%m-%d")
 print(dt.year)`,
     explanation: 'strptime requires the format pattern to match the separators and order of the input string.',
+    howUsed: 'Match every token and separator in datetime.strptime() to the input string—e.g., "%Y-%m-%d" for "2026-05-14" (or use datetime.fromisoformat()).',
+    whenUseful: 'Common when parsing timestamps from CSV exports, APIs, or log files.',
+    preventionTip: 'Double-check format codes (%Y, %m, %d) and separators (- vs /) against sample input, or use date.fromisoformat() for ISO dates.',
   },
   {
     id: 'dbg-med-048',
@@ -962,6 +1103,9 @@ print(val)`,
 val = cache.pop("b", 0)
 print(val)`,
     explanation: 'dict.pop(key) raises KeyError if key is absent unless a fallback default is provided.',
+    howUsed: 'Pass a default value as the second argument to .pop()—cache.pop("b", 0)—so missing keys return the fallback instead of raising.',
+    whenUseful: 'Useful when consuming optional keys from request payloads, caches, or keyword-argument dicts.',
+    preventionTip: 'Always pass a second default argument to dict.pop(key, default) unless you expect a missing key to be an error.',
   },
   {
     id: 'dbg-med-049',
@@ -979,6 +1123,9 @@ for word, idx in enumerate(words):
 for idx, word in enumerate(words):
     print(idx + 1, word.upper())`,
     explanation: 'enumerate() yields (index, element) pairs; unpacking them backwards assigns the int index to word.',
+    howUsed: 'Unpack enumerate() as for idx, word in enumerate(words): with the index variable first and the item variable second.',
+    whenUseful: 'Used whenever you need both the position and value while iterating over lists, lines, or search results.',
+    preventionTip: 'Remember that enumerate() always yields (index, value)—index first, element second.',
   },
   {
     id: 'dbg-med-050',
@@ -996,6 +1143,9 @@ print(pages)`,
 pages = math.ceil(11 / 5)
 print(pages)`,
     explanation: 'Modules from the standard library must be imported before referencing their attributes.',
+    howUsed: 'Add import math at the top of the file before calling math.ceil() or any other math module function.',
+    whenUseful: 'Applies to all standard library and third-party modules used in scripts, notebooks, and application modules.',
+    preventionTip: 'Place all required imports at the top of the file and let a linter flag undefined names.',
   },
   {
     id: 'dbg-med-051',
@@ -1015,6 +1165,9 @@ except ValueError, TypeError:
 except (ValueError, TypeError):
     print("bad input")`,
     explanation: 'Python 3 requires parentheses around multiple exception classes in an except clause.',
+    howUsed: 'Group multiple exception types in a tuple with parentheses: except (ValueError, TypeError):.',
+    whenUseful: 'Useful when a single try block can fail in multiple expected ways—such as parsing or type conversion—that share the same recovery logic.',
+    preventionTip: 'Always wrap multiple exception classes in parentheses in an except clause.',
   },
   {
     id: 'dbg-med-052',
@@ -1034,5 +1187,8 @@ print(safe_reciprocals([2, 0, 4]))`,
 
 print(safe_reciprocals([2, 0, 4]))`,
     explanation: 'Guarding against x == 0 prevents ZeroDivisionError while preserving output alignment.',
+    howUsed: 'Use a conditional expression inside the list comprehension—[1 / x if x != 0 else 0 for x in nums]—to handle zero elements safely.',
+    whenUseful: 'Valuable in numerical computing, normalization, and batch metric calculations where zero values can appear in input arrays.',
+    preventionTip: 'Handle zero divisors explicitly with a conditional guard whenever dividing over elements of a collection.',
   },
 ];
